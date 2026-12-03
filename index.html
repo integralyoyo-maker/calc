@@ -915,6 +915,8 @@
             }
             else if (kind === 'excel') {
                 await loadScript('lib/xlsx.core.min.js');
+                await loadScript('lib/jszip.min.js');
+                await loadScript('lib/wmf.min.js'); await loadScript('lib/emf.min.js'); await loadScript('lib/meta2png.js');
                 if (/\.xls[xm]$/i.test(file.name)) await loadScript('lib/exceljs.min.js');
                 await loadScript('lib/xlsx2jpg.js');
                 res = await window.XlsxToJpg.convert(file, base, scale, ui, safeName);
