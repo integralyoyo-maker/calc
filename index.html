@@ -1254,20 +1254,20 @@
         const g = DV.data[k], c = g.countries[i], eu = k === 'eu';
         const clsI = dvCls(c.iu), clsD = eu ? 'unk' : dvCls(c.du), clsE = dvCls(c.de);
         const nm = dvEsc(c.n);
-        const iMsg = { yes: '推定可持<b>' + nm + '國際駕照（併同其本國有效駕照）</b>在臺駕車：來臺停留 <b>30 天內免辦簽證</b>；超過 30 天須向監理機關辦理國際駕照簽證，簽證最長 1 年（安全規則第 55 條）。', cond: '有附帶條件，推定可持其國際駕照在臺駕車（30 天內免簽證、超過須簽證，最長 1 年），但請對照下方原文的限制。', no: '推定其國際駕照<b>不能</b>在臺使用（對方不承認我國國際駕照，臺灣依互惠原則同樣不承認）。', unk: '原表沒有明確寫，請看下方原文。' }[clsI];
-        const dMsg = { yes: '推定可持<b>' + nm + '本國駕照</b>在臺使用（安全規則第 55-1 條，依互惠原則）。使用方式（是否須附中文譯本）、可駕車類與期限，以公路局互惠公告為準。', cond: '有附帶條件，推定可持其本國駕照在臺使用，但請對照下方原文的限制（車類、期限、是否須附譯本）。', no: '推定其本國駕照<b>不能</b>直接在臺使用（對方不承認我國駕照）；可改看國際駕照，或在臺考領駕照。', unk: eu ? '歐洲表未單獨列出「本國駕照在當地使用」欄位，請看下方「相關規定」。' : '原表沒有明確寫，請看下方原文。' }[clsD];
+        const iMsg = { yes: '推定可持<b>' + nm + '核發的國際駕照（併同' + nm + '有效駕照）</b>在臺駕車：來臺停留 <b>30 天內免辦簽證</b>；超過 30 天須向監理機關辦理國際駕照簽證，簽證最長 1 年（安全規則第 55 條）。', cond: '有附帶條件，推定可持' + nm + '核發的國際駕照在臺駕車（30 天內免簽證、超過須簽證，最長 1 年），但請對照下方原文的限制。', no: '推定' + nm + '核發的國際駕照<b>不能</b>在臺使用（對方不承認我國國際駕照，臺灣依互惠原則同樣不承認）。', unk: '原表沒有明確寫，請看下方原文。' }[clsI];
+        const dMsg = { yes: '推定可持<b>' + nm + '駕照</b>在臺使用（安全規則第 55-1 條，依互惠原則）。使用方式（是否須附中文譯本）、可駕車類與期限，以公路局互惠公告為準。', cond: '有附帶條件，推定可持' + nm + '駕照在臺使用，但請對照下方原文的限制（車類、期限、是否須附譯本）。', no: '推定' + nm + '駕照<b>不能</b>直接在臺使用（對方不承認臺灣駕照）；可改看國際駕照，或在臺考領駕照。', unk: eu ? '歐洲表未單獨列出「' + nm + '駕照在當地使用」欄位，請看下方「相關規定」。' : '原表沒有明確寫，請看下方原文。' }[clsD];
         const eMsg = { yes: '推定<b>居留滿 6 個月</b>以上者，可免考換發我國同等車類普通駕照（安全規則第 50 條第 6 項；須體格檢查、駕照經我駐外館處驗證，非英文須附中文譯本）。', cond: '有附帶條件，推定可免考換照，但條件請看下方原文（如限車類、需證明文件）。', no: '推定<b>不能</b>免考換發我國駕照，須依一般程序考領。', unk: '原表沒有明確寫，請看下方原文。' }[clsE];
         const lab = (t) => t;
         const nmap = k === 'na' ? { in_: '使用方式', dn: '使用方式' } : { in_: '備註', dn: eu ? '相關規定' : '備註' };
         let h = '<div class="dv-box"><div class="dv-h">' + nm + '</div><div class="dv-sub">' + dvEsc(g.region) + '｜原表資料日期 ' + dvEsc(dvRoc(g.ver)) + '</div>';
         h += '<div class="dv-sec">📌 來臺開車（依互惠原則推定）</div>';
-        h += drvRow('持「國際駕照」來臺', clsI, iMsg, c.iu);
-        h += drvRow('持「本國駕照」來臺', clsD, dMsg, eu ? '' : c.du);
-        h += drvRow('居留滿 6 個月：免考換臺灣駕照', clsE, eMsg, c.de);
+        h += drvRow('持「' + nm + '核發的國際駕照」來臺', clsI, iMsg, c.iu);
+        h += drvRow('持「' + nm + '駕照」來臺', clsD, dMsg, eu ? '' : c.du);
+        h += drvRow('居留滿 6 個月：持「' + nm + '駕照」免考換臺灣駕照', clsE, eMsg, c.de);
         if (c.n === '日本') h += '<div class="dv-jp"><b>🇯🇵 臺日駕照互惠（公路局公告）</b>：日本人短期在臺，憑<b>日本駕照＋中文譯本＋護照</b>，可自入境翌日起 <b>1 年內</b>駕車（96/9/21 起）；限日本駕照所載車類，營業計程車、營業大客車不適用。中文譯本由日本台灣交流協會（臺北、高雄事務所）或日本自動車連盟（JAF）核發。居留 6 個月以上可免考換發臺灣普通駕照（97/10/1 起）。<br>資料：<a target="_blank" rel="noopener" href="https://www.thb.gov.tw/cp.aspx?n=251">公路局「臺日駕照互惠」</a>（頁面更新 115/9/11）。</div>';
         h += '<div class="dv-note" style="margin-top:8px">🏍️ 原文若沒有提到<mark>機車</mark>，不代表可以騎，請向公路局／監理站確認。</div></div>';
-        h += '<div class="dv-box"><div class="dv-sec" style="margin-top:0">📄 原表：「外國對我國<u>國際駕照</u>」的承認情形</div>' + drvKV([['在當地使用情形', c.iu], ['免考使用期限', c.ip], ['可否免考換照', c.ie], [nmap.in_, c.in_]]);
-        h += '<div class="dv-sec">📄 原表：「外國對我國<u>本國駕照</u>」的承認情形</div>' + drvKV([['在當地使用情形', c.du], ['可否免考換照', c.de], [nmap.dn, c.dn], ['備註', c.rm]]) + '</div>';
+        h += '<div class="dv-box"><div class="dv-sec" style="margin-top:0">📄 原表：' + nm + '對「我國（臺灣）<u>國際駕照</u>」的承認情形</div>' + drvKV([['在當地使用情形', c.iu], ['免考使用期限', c.ip], ['可否免考換照', c.ie], [nmap.in_, c.in_]]);
+        h += '<div class="dv-sec">📄 原表：' + nm + '對「我國（臺灣）<u>駕照</u>」的承認情形</div>' + drvKV([['在當地使用情形', c.du], ['可否免考換照', c.de], [nmap.dn, c.dn], ['備註', c.rm]]) + '</div>';
         document.getElementById('dv-res').innerHTML = h;
         document.getElementById('dv-res').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
