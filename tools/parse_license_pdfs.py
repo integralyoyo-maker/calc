@@ -3,6 +3,8 @@
 用法：parse_pdf(path) → (版本字串, [國家 dict])。表格版型依欄數判斷（8／11／12 欄）。"""
 import re, pdfplumber
 
+PARSER_VERSION = 2     # 解析邏輯改版時加一，讓每日同步強制重新解析所有 PDF
+
 def jn(s):
     """儲存格文字：去掉 PDF 版面的硬換行。中文之間直接相連；英數網址相連；其餘英文以空白相連。"""
     if not s: return ''
@@ -51,8 +53,10 @@ def parse_pdf(path):
                     empty = not any(jn(x) for v in cells.values() for x in v)
                     if rows and name and empty: cont = True       # 國名被換行拆開（資料欄全空）
                     if rows:
-                        if ri == 0:       # 每頁第一列：可能是上一頁最後一列的續行
+                        if ri == 0:       # 每頁第一列：可能是上一頁最後一列的續行（國名被分頁切斷，例如「(美)賓夕法」＋「尼亞州」）
+                            prev_name = clean_name(''.join(rows[-1]['name_parts']))
                             if name == '' or re.match(r'^(共和國|聯邦|王國|公國|民主共和國|合眾國|自治區|特別行政區|省|州|島|群島|地區|聯合王國)$', name): cont = True
+                            elif len(name) <= 4 and prev_name and not re.search(r'(州|省|國|島|邦|區|門|港)$', prev_name): cont = True
                     if cont and rows:
                         prev = rows[-1]
                         if name: prev['name_parts'].append(name)

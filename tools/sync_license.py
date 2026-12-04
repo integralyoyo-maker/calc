@@ -3,7 +3,7 @@
 安全機制：任何一洲下載或解析失敗、或國家數量異常減少，就保留舊資料，並把原因寫進 data/license/status.json。"""
 import base64, datetime, hashlib, html, json, os, re, sys, tempfile, time, urllib.parse, urllib.request
 sys.path.insert(0, os.path.dirname(__file__))
-from parse_license_pdfs import region_json, REGIONS
+from parse_license_pdfs import region_json, REGIONS, PARSER_VERSION
 
 SRC = 'https://www.thb.gov.tw/News_Download.aspx?n=561&sms=12823'
 OUT = os.path.join(os.path.dirname(__file__), '..', 'data', 'license')
@@ -60,7 +60,7 @@ try:
             if not data.startswith(b'%PDF'): raise RuntimeError('下載內容不是 PDF')
             sha = hashlib.sha256(data).hexdigest()
             report[key] = {'file': label, 'sha': sha[:12]}
-            if man.get(key) == sha: continue
+            if man.get(key) == sha and man.get('_parser') == PARSER_VERSION: continue
             with tempfile.NamedTemporaryFile(suffix='.pdf', delete=False) as tf: tf.write(data); tmp = tf.name
             new = region_json(key, name, tmp); os.unlink(tmp)
             oldp = os.path.join(OUT, key + '.json')
@@ -77,6 +77,7 @@ try:
         p = os.path.join(OUT, key + '.json')
         if os.path.exists(p):
             d = json.load(open(p, encoding='utf-8')); idx['regions'].append({'key': key, 'name': name, 'ver': d.get('ver', ''), 'count': len(d['countries'])})
+    man['_parser'] = PARSER_VERSION
     json.dump(man, open(mpath, 'w', encoding='utf-8'), indent=1)
     write('index.json', idx)
     msg = ('有更新：' + '、'.join(changed)) if changed else '已檢查，沒有新版'

@@ -1,17 +1,16 @@
 {
- "source": "https://www.thb.gov.tw/News_Download.aspx?n=561&sms=12823",
  "regions": [
   {
    "key": "asia",
    "name": "亞洲",
    "ver": "112.3.24",
-   "count": 36
+   "count": 35
   },
   {
    "key": "na",
    "name": "北美洲",
    "ver": "1041207",
-   "count": 71
+   "count": 69
   },
   {
    "key": "latam",
@@ -37,5 +36,6 @@
    "ver": "1151027",
    "count": 21
   }
- ]
+ ],
+ "source": "https://www.thb.gov.tw/News_Download.aspx?n=561&sms=12823"
 }
