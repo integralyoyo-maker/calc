@@ -14,7 +14,7 @@ def get(url, tries=3):
     last = None
     for i in range(tries):
         try:
-            return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120).read()
+            return urllib.request.urlopen(urllib.request.Request(urllib.parse.quote(url, safe=":/?&=%#+;,@!$'()*[]~._-"), headers=UA), timeout=120).read()
         except Exception as e:
             last = e; time.sleep(3 * (i + 1))
     raise last
