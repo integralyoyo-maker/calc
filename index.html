@@ -140,6 +140,38 @@
         #codes .cd-li .s { flex:0 0 112px; }
         #codes .cd-li:last-child { border-bottom:0; }
 
+        /* 🪪 外籍人士駕照判讀 */
+        #drv { --dv-ac:#aebccb; --dv-ac-bg:rgba(174,188,203,.14); --dv-mut:#9aa3ad; --dv-ok:#4cc38a; --dv-no:#ff6b6b; --dv-cd:#ffb84d; --dv-un:#8a93a0; padding:14px 12px 60px; }
+        [data-theme="light"] #drv { --dv-ac:#44566b; --dv-ac-bg:rgba(68,86,107,.10); --dv-mut:#6b7280; --dv-ok:#16794c; --dv-no:#c0392b; --dv-cd:#a15c00; --dv-un:#5f6b7a; }
+        #drv .dv-wrap { width:100%; max-width:720px; }
+        #drv .dv-title { font-size:20px; font-weight:800; margin:0 0 10px; color:var(--text-color); border:0; padding:0; }
+        #drv .dv-box { background:var(--card-bg); border:1px solid var(--border-color); border-radius:14px; padding:14px; margin-bottom:12px; }
+        #drv label { display:block; font-size:13px; color:var(--dv-mut); margin:10px 0 4px; }
+        #drv label:first-child { margin-top:0; }
+        #drv input, #drv select { width:100%; box-sizing:border-box; padding:12px; font-size:16px; border-radius:10px; border:1px solid var(--border-color); background:var(--input-bg); color:var(--text-color); }
+        #drv .dv-sug { margin-top:6px; border:1px solid var(--border-color); border-radius:10px; overflow:hidden; max-height:260px; overflow-y:auto; }
+        #drv .dv-sug div { padding:10px 12px; font-size:15px; cursor:pointer; display:flex; justify-content:space-between; gap:8px; border-top:1px solid var(--border-color); }
+        #drv .dv-sug div:first-child { border-top:0; }
+        #drv .dv-sug div span { color:var(--dv-mut); font-size:12px; flex:0 0 auto; }
+        #drv .dv-sug div:active { background:var(--dv-ac-bg); }
+        #drv .dv-h { font-size:18px; font-weight:800; margin:0 0 2px; }
+        #drv .dv-sub { font-size:12px; color:var(--dv-mut); margin-bottom:10px; }
+        #drv .dv-row { border-left:4px solid var(--dv-un); background:var(--dv-ac-bg); border-radius:8px; padding:10px 12px; margin:8px 0; }
+        #drv .dv-row.yes { border-color:var(--dv-ok); } #drv .dv-row.no { border-color:var(--dv-no); } #drv .dv-row.cond { border-color:var(--dv-cd); }
+        #drv .dv-q { font-size:13px; color:var(--dv-mut); margin-bottom:3px; }
+        #drv .dv-a { font-size:15px; line-height:1.6; }
+        #drv .dv-badge { display:inline-block; font-size:13px; font-weight:800; padding:1px 9px; border-radius:999px; margin-right:6px; color:#fff; background:var(--dv-un); }
+        #drv .yes .dv-badge { background:var(--dv-ok); } #drv .no .dv-badge { background:var(--dv-no); } #drv .cond .dv-badge { background:var(--dv-cd); }
+        #drv .dv-sec { font-size:14px; font-weight:800; margin:14px 0 6px; color:var(--dv-ac); }
+        #drv .dv-kv { display:grid; grid-template-columns:112px 1fr; gap:4px 10px; font-size:14px; line-height:1.55; }
+        #drv .dv-kv b { color:var(--dv-mut); font-weight:600; }
+        #drv .dv-kv div { white-space:pre-wrap; word-break:break-word; }
+        #drv mark { background:rgba(255,184,77,.35); color:inherit; border-radius:3px; padding:0 2px; }
+        #drv .dv-note { font-size:12.5px; color:var(--dv-mut); line-height:1.65; }
+        #drv .dv-note b { color:var(--text-color); }
+        #drv .dv-jp { border:1px dashed var(--dv-ok); border-radius:8px; padding:8px 10px; margin-top:8px; font-size:13.5px; line-height:1.6; }
+        #drv a { color:var(--dv-ac); word-break:break-all; }
+
         /* 📜 法條查詢 */
         #laws { --lw-ac:#aebccb; --lw-ac-bg:rgba(174,188,203,.14); --lw-hi:#ffd43b; --lw-hi-bg:rgba(255,212,59,.16); --lw-mut:#9aa3ad; --lw-pk:#ff7eb6; padding:14px 12px 60px; }
         [data-theme="light"] #laws { --lw-ac:#44566b; --lw-ac-bg:rgba(68,86,107,.10); --lw-hi:#8a6a00; --lw-hi-bg:rgba(255,212,59,.35); --lw-mut:#6b7280; --lw-pk:#b8326f; }
@@ -210,6 +242,7 @@
         <div class="sidebar-item" onclick="showPage('tojpg')">🖼️ 轉jpg (HEIF / Word / Excel / PDF)</div>
         <div class="sidebar-item" onclick="showPage('codes')">🚦 違規代碼表</div>
         <div class="sidebar-item" onclick="showPage('laws')">📜 法條查詢</div>
+        <div class="sidebar-item" onclick="showPage('drv')">🪪 外籍人士駕照判讀</div>
     </div>
     <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
 
@@ -409,6 +442,24 @@
         </div>
     </div>
 
+    <!-- 🪪 外籍人士駕照判讀 -->
+    <div id="drv" class="page">
+        <div class="dv-wrap">
+            <h2 class="dv-title">🪪 外籍人士駕照判讀</h2>
+            <div class="dv-box">
+                <label for="dv-q">🔍 直接搜尋國家（例：日本、越南、美國、加州）</label>
+                <input id="dv-q" type="search" placeholder="輸入國家或州／省名稱" autocomplete="off" oninput="drvSearch()">
+                <div id="dv-sug"></div>
+                <label for="dv-reg">① 選擇洲別</label>
+                <select id="dv-reg" onchange="drvPickRegion()"><option value="">請選擇洲別</option></select>
+                <label for="dv-cty">② 選擇國家（地區）</label>
+                <select id="dv-cty" onchange="drvPickCountry()"><option value="">請先選洲別</option></select>
+            </div>
+            <div id="dv-res"></div>
+            <div class="dv-box dv-note" id="dv-foot">載入中…</div>
+        </div>
+    </div>
+
     <!-- 📜 法條查詢 -->
     <div id="laws" class="page">
         <div class="lw-wrap">
@@ -461,6 +512,7 @@
         toggleMenu(false);
         if (pId === 'codes') codesInit();
         if (pId === 'laws') lawsInit();
+        if (pId === 'drv') drvInit();
     }
 
     function toggleTheme() {
@@ -1113,6 +1165,112 @@
         if (e.key === 'Escape') codesDrawer(false);
         if (e.key === 'Enter' && e.target.id === 'cd-q') codesSearch();
     });
+
+    // ========== 🪪 外籍人士駕照判讀 ==========
+    const DV = { idx: null, data: {}, loading: false, cur: null };
+    const dvEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const dvNorm = s => String(s || '').normalize('NFKC').replace(/台/g, '臺').replace(/[\s()（）]/g, '').toLowerCase();
+    const dvRoc = v => /^1\d{6}$/.test(v) ? v.slice(0, 3) + '/' + v.slice(3, 5) + '/' + v.slice(5) : (v || '—');
+    const DV_ALIAS = { '美國': ['美'], '美': ['美'], '中國': ['中國大陸'], '大陸': ['中國大陸'], '南韓': ['韓國'], '韓': ['韓國'], '阿聯': ['阿拉伯聯合大公國'], '澳洲': ['澳大利亞', '澳洲'], '加國': ['加拿大'], '沙烏地': ['沙烏地阿拉伯'], '英': ['英國'] };
+
+    // 依原文開頭判斷：yes 可／no 不可／cond 有條件／unk 未載明
+    function dvCls(t) {
+        t = String(t || '').trim();
+        if (!t) return 'unk';
+        if (/^(否|不可|不能|無|不承認|不接受|不適用)/.test(t)) return 'no';
+        if (/^(可|是|承認|接受|得|免)/.test(t)) return /(但|惟|僅|限|需|須|除|條件|超過|不得|另附|不可|無法)/.test(t) ? 'cond' : 'yes';
+        return 'unk';
+    }
+    const DV_LAB = { yes: '可', no: '不可', cond: '有條件', unk: '原文未明確' };
+
+    async function drvInit() {
+        if (DV.idx || DV.loading) return;
+        DV.loading = true;
+        try {
+            const r = await fetch('data/license/index.json', { cache: 'no-cache' });
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            DV.idx = await r.json();
+            await Promise.all(DV.idx.regions.map(async g => { const x = await fetch('data/license/' + g.key + '.json', { cache: 'no-cache' }); DV.data[g.key] = await x.json(); }));
+            document.getElementById('dv-reg').innerHTML = '<option value="">請選擇洲別</option>' + DV.idx.regions.map(g => '<option value="' + g.key + '">' + dvEsc(g.name) + '（' + g.count + '）</option>').join('');
+            let st = null; try { const s = await fetch('data/license/status.json', { cache: 'no-cache' }); if (s.ok) st = await s.json(); } catch (e) { }
+            document.getElementById('dv-foot').innerHTML = drvFoot(st);
+        } catch (e) {
+            document.getElementById('dv-foot').innerHTML = '❌ 資料載入失敗：' + dvEsc(e.message || e);
+        } finally { DV.loading = false; }
+    }
+
+    function drvFoot(st) {
+        const vers = DV.idx.regions.map(g => dvEsc(g.name) + ' ' + dvEsc(dvRoc(DV.data[g.key].ver))).join('、');
+        let sync = '';
+        if (st) sync = '<br>自動檢查：' + dvEsc((st.syncedAt || '').replace('T', ' ').slice(0, 16)) + ' UTC，' + (st.ok ? '✅ ' : '⚠️ ') + dvEsc(st.message || '');
+        return '<b>說明</b><br>' +
+            '• 資料來源：交通部公路局「主要國家（地區）對我國國際、國內駕駛執照態度一覽表」（外交部提供，<a target="_blank" rel="noopener" href="' + dvEsc(DV.idx.source) + '">公路局下載頁</a>）。各洲資料日期：' + vers + '。<br>' +
+            '• 這份表是「外國怎麼看我國駕照」。依<b>平等互惠原則</b>（道路交通安全規則第 55、55-1 條），本頁把它反過來推定「該國人士來臺」的情形，<b>屬推定，非官方認定</b>；實際請以公路局／各監理所公告與櫃檯認定為準。<br>' +
+            '• 持駕照遭吊銷、註銷或不得考領，或吊扣尚未執行完畢者，不得持外國駕照或國際駕照在臺駕車（安全規則第 55-2 條）。外國臨時、學習、新手等限制性駕照通常不算正式有效駕照。<br>' +
+            '• 判斷「可／不可」是依原文開頭字樣自動歸類，條件與例外請務必看下方原文（機車、車類、期限常有限制）。' + sync;
+    }
+
+    function drvPickRegion() {
+        const k = document.getElementById('dv-reg').value, sel = document.getElementById('dv-cty');
+        if (!k) { sel.innerHTML = '<option value="">請先選洲別</option>'; document.getElementById('dv-res').innerHTML = ''; return; }
+        sel.innerHTML = '<option value="">請選擇國家（地區）</option>' + DV.data[k].countries.map((c, i) => '<option value="' + i + '">' + dvEsc(c.n) + '</option>').join('');
+        document.getElementById('dv-res').innerHTML = '';
+    }
+    function drvPickCountry() {
+        const k = document.getElementById('dv-reg').value, i = document.getElementById('dv-cty').value;
+        if (!k || i === '') { document.getElementById('dv-res').innerHTML = ''; return; }
+        drvShow(k, +i);
+    }
+    function drvSearch() {
+        const raw = document.getElementById('dv-q').value, q = dvNorm(raw), box = document.getElementById('dv-sug');
+        if (!DV.idx || !q) { box.innerHTML = ''; return; }
+        const keys = [q].concat((DV_ALIAS[raw.trim()] || []).map(dvNorm));
+        const hits = [];
+        DV.idx.regions.forEach(g => DV.data[g.key].countries.forEach((c, i) => { const n = dvNorm(c.n); if (keys.some(x => n.includes(x))) hits.push({ k: g.key, i, n: c.n, g: g.name }); }));
+        if (hits.length === 1) { box.innerHTML = ''; drvGo(hits[0].k, hits[0].i); return; }
+        box.innerHTML = hits.length ? '<div class="dv-sug">' + hits.slice(0, 40).map(h => '<div onclick="drvGo(\'' + h.k + '\',' + h.i + ')">' + dvEsc(h.n) + '<span>' + dvEsc(h.g) + '</span></div>').join('') + '</div>' : '<div class="dv-note" style="margin-top:6px">找不到「' + dvEsc(raw) + '」。這份表沒列的國家，請向公路局或監理站查詢。</div>';
+    }
+    function drvGo(k, i) {
+        document.getElementById('dv-reg').value = k; drvPickRegion();
+        document.getElementById('dv-cty').value = String(i);
+        document.getElementById('dv-sug').innerHTML = '';
+        drvShow(k, i);
+    }
+
+    function drvText(s) {
+        let t = dvEsc(s).replace(/([。；;）)\s])((?:十|二十)?[一二三四五六七八九十]{1,2}、)/g, '$1\n$2');
+        t = t.replace(/(https?:\/\/[A-Za-z0-9\-._~:\/?#\[\]@!$&'()*+,;=%]+)/g, '<a target="_blank" rel="noopener" href="$1">$1</a>');
+        return t.replace(/(輕型機車|普通重型機車|重型機車|機車|摩托車)/g, '<mark>$1</mark>');
+    }
+    function drvKV(rows) {
+        rows = rows.filter(r => r[1] && String(r[1]).trim());
+        return rows.length ? '<div class="dv-kv">' + rows.map(r => '<b>' + dvEsc(r[0]) + '</b><div>' + drvText(r[1]) + '</div>').join('') + '</div>' : '<div class="dv-note">（原表此欄空白）</div>';
+    }
+    function drvRow(q, cls, msg, basis) {
+        return '<div class="dv-row ' + cls + '"><div class="dv-q">' + q + '</div><div class="dv-a"><span class="dv-badge">' + DV_LAB[cls] + '</span>' + msg + '</div>' + (basis ? '<div class="dv-note" style="margin-top:4px">判讀依據（原文）：' + dvEsc(basis.length > 90 ? basis.slice(0, 90) + '…' : basis) + '</div>' : '') + '</div>';
+    }
+
+    function drvShow(k, i) {
+        const g = DV.data[k], c = g.countries[i], eu = k === 'eu';
+        const clsI = dvCls(c.iu), clsD = eu ? 'unk' : dvCls(c.du), clsE = dvCls(c.de);
+        const nm = dvEsc(c.n);
+        const iMsg = { yes: '推定可持<b>' + nm + '國際駕照（併同其本國有效駕照）</b>在臺駕車：來臺停留 <b>30 天內免辦簽證</b>；超過 30 天須向監理機關辦理國際駕照簽證，簽證最長 1 年（安全規則第 55 條）。', cond: '有附帶條件，推定可持其國際駕照在臺駕車（30 天內免簽證、超過須簽證，最長 1 年），但請對照下方原文的限制。', no: '推定其國際駕照<b>不能</b>在臺使用（對方不承認我國國際駕照，臺灣依互惠原則同樣不承認）。', unk: '原表沒有明確寫，請看下方原文。' }[clsI];
+        const dMsg = { yes: '推定可持<b>' + nm + '本國駕照</b>在臺使用（安全規則第 55-1 條，依互惠原則）。使用方式（是否須附中文譯本）、可駕車類與期限，以公路局互惠公告為準。', cond: '有附帶條件，推定可持其本國駕照在臺使用，但請對照下方原文的限制（車類、期限、是否須附譯本）。', no: '推定其本國駕照<b>不能</b>直接在臺使用（對方不承認我國駕照）；可改看國際駕照，或在臺考領駕照。', unk: eu ? '歐洲表未單獨列出「本國駕照在當地使用」欄位，請看下方「相關規定」。' : '原表沒有明確寫，請看下方原文。' }[clsD];
+        const eMsg = { yes: '推定<b>居留滿 6 個月</b>以上者，可免考換發我國同等車類普通駕照（安全規則第 50 條第 6 項；須體格檢查、駕照經我駐外館處驗證，非英文須附中文譯本）。', cond: '有附帶條件，推定可免考換照，但條件請看下方原文（如限車類、需證明文件）。', no: '推定<b>不能</b>免考換發我國駕照，須依一般程序考領。', unk: '原表沒有明確寫，請看下方原文。' }[clsE];
+        const lab = (t) => t;
+        const nmap = k === 'na' ? { in_: '使用方式', dn: '使用方式' } : { in_: '備註', dn: eu ? '相關規定' : '備註' };
+        let h = '<div class="dv-box"><div class="dv-h">' + nm + '</div><div class="dv-sub">' + dvEsc(g.region) + '｜原表資料日期 ' + dvEsc(dvRoc(g.ver)) + '</div>';
+        h += '<div class="dv-sec">📌 來臺開車（依互惠原則推定）</div>';
+        h += drvRow('持「國際駕照」來臺', clsI, iMsg, c.iu);
+        h += drvRow('持「本國駕照」來臺', clsD, dMsg, eu ? '' : c.du);
+        h += drvRow('居留滿 6 個月：免考換臺灣駕照', clsE, eMsg, c.de);
+        if (c.n === '日本') h += '<div class="dv-jp"><b>🇯🇵 臺日駕照互惠（公路局公告）</b>：日本人短期在臺，憑<b>日本駕照＋中文譯本＋護照</b>，可自入境翌日起 <b>1 年內</b>駕車（96/9/21 起）；限日本駕照所載車類，營業計程車、營業大客車不適用。中文譯本由日本台灣交流協會（臺北、高雄事務所）或日本自動車連盟（JAF）核發。居留 6 個月以上可免考換發臺灣普通駕照（97/10/1 起）。<br>資料：<a target="_blank" rel="noopener" href="https://www.thb.gov.tw/cp.aspx?n=251">公路局「臺日駕照互惠」</a>（頁面更新 115/9/11）。</div>';
+        h += '<div class="dv-note" style="margin-top:8px">🏍️ 原文若沒有提到<mark>機車</mark>，不代表可以騎，請向公路局／監理站確認。</div></div>';
+        h += '<div class="dv-box"><div class="dv-sec" style="margin-top:0">📄 原表：「外國對我國<u>國際駕照</u>」的承認情形</div>' + drvKV([['在當地使用情形', c.iu], ['免考使用期限', c.ip], ['可否免考換照', c.ie], [nmap.in_, c.in_]]);
+        h += '<div class="dv-sec">📄 原表：「外國對我國<u>本國駕照</u>」的承認情形</div>' + drvKV([['在當地使用情形', c.du], ['可否免考換照', c.de], [nmap.dn, c.dn], ['備註', c.rm]]) + '</div>';
+        document.getElementById('dv-res').innerHTML = h;
+        document.getElementById('dv-res').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
 
     // ========== 📜 法條查詢 ==========
     const LW = { idx: null, cache: {}, cur: null, q: '', loading: false };

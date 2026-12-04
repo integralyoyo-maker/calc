@@ -1,0 +1,41 @@
+{
+ "regions": [
+  {
+   "key": "asia",
+   "name": "亞洲",
+   "ver": "112.3.24",
+   "count": 36
+  },
+  {
+   "key": "na",
+   "name": "北美洲",
+   "ver": "1041207",
+   "count": 71
+  },
+  {
+   "key": "latam",
+   "name": "中南美洲",
+   "ver": "1041207",
+   "count": 29
+  },
+  {
+   "key": "eu",
+   "name": "歐洲",
+   "ver": "1050407",
+   "count": 29
+  },
+  {
+   "key": "africa",
+   "name": "非洲",
+   "ver": "104.12.4",
+   "count": 19
+  },
+  {
+   "key": "oce",
+   "name": "澳洲及大洋洲",
+   "ver": "1151027",
+   "count": 21
+  }
+ ],
+ "source": "https://www.thb.gov.tw/News_Download.aspx?n=561&sms=12823"
+}
