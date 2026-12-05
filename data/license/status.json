@@ -1,6 +1,39 @@
 {
- "ok": false,
- "message": "下載頁沒找到各洲 PDF 連結（網頁改版？），保留舊資料",
- "syncedAt": "2026-12-04T11:06:43Z",
- "pageLen": 212
+ "ok": true,
+ "message": "已檢查，沒有新版",
+ "syncedAt": "2026-12-05T01:29:51Z",
+ "links": {
+  "asia": "亞洲 / https://ws.thb.gov.tw/001/Upload/436/relfile/12823/162050/fe2c5641-844c-4c3",
+  "na": ".pdf / https://ws.thb.gov.tw/Download.ashx?u=LzAwMS9VcGxvYWQvNDM2L3JlbGZpbGUvMTI",
+  "oce": ".pdf / https://ws.thb.gov.tw/Download.ashx?u=LzAwMS9VcGxvYWQvNDM2L3JlbGZpbGUvMTI",
+  "eu": ".pdf / https://ws.thb.gov.tw/Download.ashx?u=LzAwMS9VcGxvYWQvNDM2L3JlbGZpbGUvMTI",
+  "africa": ".pdf / https://ws.thb.gov.tw/Download.ashx?u=LzAwMS9VcGxvYWQvNDM2L3JlbGZpbGUvMTI",
+  "latam": ".pdf / https://ws.thb.gov.tw/Download.ashx?u=LzAwMS9VcGxvYWQvNDM2L3JlbGZpbGUvMTI"
+ },
+ "files": {
+  "asia": {
+   "file": "亞洲 / https://ws.thb.gov.tw/001/Upload/436/relfile/12823/162050/fe2c5641-844c-4c3",
+   "sha": "6f3eb24f8063"
+  },
+  "na": {
+   "file": ".pdf / https://ws.thb.gov.tw/Download.ashx?u=LzAwMS9VcGxvYWQvNDM2L3JlbGZpbGUvMTI",
+   "sha": "8eccdf6dc249"
+  },
+  "latam": {
+   "file": ".pdf / https://ws.thb.gov.tw/Download.ashx?u=LzAwMS9VcGxvYWQvNDM2L3JlbGZpbGUvMTI",
+   "sha": "0e7337288cd4"
+  },
+  "eu": {
+   "file": ".pdf / https://ws.thb.gov.tw/Download.ashx?u=LzAwMS9VcGxvYWQvNDM2L3JlbGZpbGUvMTI",
+   "sha": "993b3bf86c44"
+  },
+  "africa": {
+   "file": ".pdf / https://ws.thb.gov.tw/Download.ashx?u=LzAwMS9VcGxvYWQvNDM2L3JlbGZpbGUvMTI",
+   "sha": "f11d84122eb9"
+  },
+  "oce": {
+   "file": ".pdf / https://ws.thb.gov.tw/Download.ashx?u=LzAwMS9VcGxvYWQvNDM2L3JlbGZpbGUvMTI",
+   "sha": "930510ad695e"
+  }
+ }
 }

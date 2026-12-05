@@ -1,4 +1,5 @@
 {
+ "source": "https://www.thb.gov.tw/News_Download.aspx?n=561&sms=12823",
  "regions": [
   {
    "key": "asia",
@@ -36,6 +37,5 @@
    "ver": "1151027",
    "count": 21
   }
- ],
- "source": "https://www.thb.gov.tw/News_Download.aspx?n=561&sms=12823"
+ ]
 }
