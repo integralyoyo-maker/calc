@@ -271,15 +271,15 @@
         <div class="card">
             <h2>三、時間相差計算</h2>
             <div class="input-group">
-                <label>現在時間（24 小時制，如 143025 = 14:30:25；可只輸入時分 1430）</label>
+                <label>現在時間（24 小時制，直接輸入數字，如 143025 → 14:30:25）</label>
                 <div style="display:flex;gap:8px;align-items:stretch">
-                    <input type="text" inputmode="numeric" id="td-now" placeholder="例：143025" autocomplete="off" oninput="calcTimeDiff()" style="flex:1;min-width:0">
+                    <input type="text" inputmode="numeric" id="td-now" placeholder="HH:MM:SS" autocomplete="off" oninput="tdMask(this)" style="flex:1;min-width:0">
                     <button type="button" onclick="tdFillNow()" style="width:auto;margin:0;padding:0 14px;font-size:14px;white-space:nowrap">帶入現在</button>
                 </div>
             </div>
             <div class="input-group">
-                <label>監視器時間（如 143212 = 14:32:12）</label>
-                <input type="text" inputmode="numeric" id="td-cam" placeholder="例：143212" autocomplete="off" oninput="calcTimeDiff()">
+                <label>監視器時間（直接輸入數字，如 143212 → 14:32:12）</label>
+                <input type="text" inputmode="numeric" id="td-cam" placeholder="HH:MM:SS" autocomplete="off" oninput="tdMask(this)">
             </div>
             <div class="result-box">
                 <div class="res-row"><span>監視器時間比現在時間：</span><span id="td-result" class="val-text">-</span></div>
@@ -1192,16 +1192,28 @@
         if (h > 23 || m > 59 || sec > 59) return null;
         return { sec: h * 3600 + m * 60 + sec, txt: String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0') };
     }
+    // 輸入遮罩：只收數字，冒號自動補上；刪除時冒號不會被單獨刪掉
+    function tdFmt(d) { d = d.slice(0, 6); return d.slice(0, 2) + (d.length > 2 ? ':' + d.slice(2, 4) : '') + (d.length > 4 ? ':' + d.slice(4, 6) : ''); }
+    function tdMask(el) {
+        const caret = el.selectionStart == null ? el.value.length : el.selectionStart;
+        const left = el.value.slice(0, caret).replace(/\D/g, '').length;      // 游標左邊有幾個數字
+        const f = tdFmt(el.value.replace(/\D/g, ''));
+        el.value = f;
+        let pos = 0, seen = 0;
+        while (pos < f.length && seen < left) { if (/\d/.test(f[pos])) seen++; pos++; }
+        try { el.setSelectionRange(pos, pos); } catch (e) { }
+        calcTimeDiff();
+    }
     function tdFillNow() {
         const n = new Date(), p2 = x => String(x).padStart(2, '0');
-        document.getElementById('td-now').value = p2(n.getHours()) + p2(n.getMinutes()) + p2(n.getSeconds());
+        document.getElementById('td-now').value = tdFmt(p2(n.getHours()) + p2(n.getMinutes()) + p2(n.getSeconds()));
         calcTimeDiff();
     }
     function calcTimeDiff() {
         const out = document.getElementById('td-result'), sub = document.getElementById('td-sub');
         const a = tdParse(document.getElementById('td-now').value), b = tdParse(document.getElementById('td-cam').value);
         const raw = (document.getElementById('td-now').value + document.getElementById('td-cam').value).trim();
-        if (!a || !b) { out.textContent = '-'; out.style.color = ''; sub.textContent = raw ? '請輸入 4 碼（時分）或 6 碼（時分秒），例如 143025。' : ''; return; }
+        if (!a || !b) { out.textContent = '-'; out.style.color = ''; sub.textContent = raw ? '請輸入 4 碼（時分）或 6 碼（時分秒），例如 143025。時分秒要是有效時間（時 00–23、分秒 00–59）。' : ''; return; }
         let diff = b.sec - a.sec;                      // 取 ±12 小時內的最短差（可跨午夜）
         if (diff > 43200) diff -= 86400; else if (diff < -43200) diff += 86400;
         const abs = Math.abs(diff), mm = Math.floor(abs / 60), ss = abs % 60;
