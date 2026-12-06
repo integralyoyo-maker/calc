@@ -1209,6 +1209,10 @@
         document.getElementById('td-now').value = tdFmt(p2(n.getHours()) + p2(n.getMinutes()) + p2(n.getSeconds()));
         calcTimeDiff();
     }
+    function tdDur(abs) {
+        const h = Math.floor(abs / 3600), m = Math.floor(abs % 3600 / 60), sec = abs % 60;
+        return (h ? h + ' 小時 ' : '') + (h || m ? m + ' 分 ' : '') + sec + ' 秒';
+    }
     function calcTimeDiff() {
         const out = document.getElementById('td-result'), sub = document.getElementById('td-sub');
         const a = tdParse(document.getElementById('td-now').value), b = tdParse(document.getElementById('td-cam').value);
@@ -1216,13 +1220,13 @@
         if (!a || !b) { out.textContent = '-'; out.style.color = ''; sub.textContent = raw ? '請輸入 4 碼（時分）或 6 碼（時分秒），例如 143025。時分秒要是有效時間（時 00–23、分秒 00–59）。' : ''; return; }
         let diff = b.sec - a.sec;                      // 取 ±12 小時內的最短差（可跨午夜）
         if (diff > 43200) diff -= 86400; else if (diff < -43200) diff += 86400;
-        const abs = Math.abs(diff), mm = Math.floor(abs / 60), ss = abs % 60;
+        const abs = Math.abs(diff), dur = tdDur(abs);
         if (diff === 0) { out.textContent = '相同（0 秒）'; out.style.color = ''; }
         else {
-            out.textContent = (diff > 0 ? '快 ' : '慢 ') + (mm ? mm + ' 分 ' : '') + ss + ' 秒';
+            out.textContent = (diff > 0 ? '快 ' : '慢 ') + dur;
             out.style.color = diff > 0 ? '#ff8a65' : '#64b5f6';
         }
-        sub.innerHTML = '現在 ' + a.txt + '　監視器 ' + b.txt + (diff ? '<br>共相差 ' + abs + ' 秒；實際時間 ＝ 監視器時間 ' + (diff > 0 ? '減' : '加') + ' ' + (mm ? mm + ' 分 ' : '') + ss + ' 秒' : '');
+        sub.innerHTML = '現在 ' + a.txt + '　監視器 ' + b.txt + (diff ? '<br>共相差 ' + abs + ' 秒；實際時間 ＝ 監視器時間 ' + (diff > 0 ? '減' : '加') + ' ' + dur : '');
     }
 
     // ========== 🪪 外籍人士駕照判讀 ==========
