@@ -171,6 +171,11 @@
         #drv .dv-note b { color:var(--text-color); }
         #drv .dv-jp { border:1px dashed var(--dv-ok); border-radius:8px; padding:8px 10px; margin-top:8px; font-size:13.5px; line-height:1.6; }
         #drv a { color:var(--dv-ac); word-break:break-all; }
+        #drv .dv-chk label { display:flex; align-items:center; gap:8px; margin:6px 0; font-size:14.5px; color:var(--text-color); }
+        #drv .dv-chk input { width:20px; height:20px; flex:0 0 auto; margin:0; }
+        #drv .dv-grid { display:grid; grid-template-columns:1fr 1fr; gap:0 10px; }
+        #drv .dv-grid input { padding:10px; font-size:15px; }
+        @media (max-width:380px) { #drv .dv-grid { grid-template-columns:1fr; } }
 
         /* 📜 法條查詢 */
         #laws { --lw-ac:#aebccb; --lw-ac-bg:rgba(174,188,203,.14); --lw-hi:#ffd43b; --lw-hi-bg:rgba(255,212,59,.16); --lw-mut:#9aa3ad; --lw-pk:#ff7eb6; padding:14px 12px 60px; }
@@ -474,6 +479,46 @@
                 <select id="dv-cty" onchange="drvPickCountry()"><option value="">請先選洲別</option></select>
             </div>
             <div id="dv-res"></div>
+            <div class="dv-box" id="dv-quick" style="display:none">
+                <div class="dv-sec" style="margin-top:0">⚡ 快速判讀（現場查驗）</div>
+                <div class="dv-note" id="dv-q-who" style="margin-bottom:6px"></div>
+
+                <div class="dv-sec">（一）證件：身分證／居留證／護照</div>
+                <div class="dv-chk">
+                    <label><input type="checkbox" id="dvq-tw" onchange="drvQuick()"> 臺灣身分證（有戶籍國民）</label>
+                    <label><input type="checkbox" id="dvq-arc" onchange="drvQuick()"> 臺灣居留證（外僑居留證／永久居留證）</label>
+                    <label><input type="checkbox" id="dvq-pp" onchange="drvQuick()"> 護照</label>
+                </div>
+
+                <div class="dv-sec">（二）互惠</div>
+                <label for="dvq-lic">出示的駕照</label>
+                <select id="dvq-lic" onchange="drvQuick()">
+                    <option value="both">國際駕照 ＋ 該國原駕照</option>
+                    <option value="own">只有該國駕照（外國駕照，依互惠使用）</option>
+                    <option value="intl">只有國際駕照（沒帶原駕照）</option>
+                    <option value="none">都沒有／無法出示</option>
+                </select>
+                <div class="dv-note" id="dv-q-rec" style="margin:8px 0 4px"></div>
+                <label for="dvq-ov">互惠確認（可依公路局最新公告改寫推定結果）</label>
+                <select id="dvq-ov" onchange="drvQuick()">
+                    <option value="auto">採用上方推定結果</option>
+                    <option value="yes">已確認：有互惠</option>
+                    <option value="no">已確認：無互惠</option>
+                </select>
+                <div class="dv-chk" style="margin-top:8px"><label><input type="checkbox" id="dvq-susp" onchange="drvQuick()"> 駕照已遭吊銷／註銷／不得考領，或吊扣尚未執行完畢（第 55-2 條）</label></div>
+
+                <div class="dv-sec">（三）核對「最新入境日期」與「30 天／監理簽證」效期（民國年月日，如 1151205）</div>
+                <div class="dv-grid">
+                    <div><label for="dvq-entry">最新入境日期</label><input type="text" inputmode="numeric" id="dvq-entry" placeholder="yyy/mm/dd" autocomplete="off" oninput="drvDateMask(this)"></div>
+                    <div><label for="dvq-check">查驗日期（預設今天）</label><input type="text" inputmode="numeric" id="dvq-check" placeholder="yyy/mm/dd" autocomplete="off" oninput="drvDateMask(this)"></div>
+                    <div><label for="dvq-visa">監理簽證有效至（有才填）</label><input type="text" inputmode="numeric" id="dvq-visa" placeholder="yyy/mm/dd" autocomplete="off" oninput="drvDateMask(this)"></div>
+                    <div><label for="dvq-lend">原駕照有效至（有才填）</label><input type="text" inputmode="numeric" id="dvq-lend" placeholder="yyy/mm/dd" autocomplete="off" oninput="drvDateMask(this)"></div>
+                    <div><label for="dvq-send">居留證／停留證明有效至（有才填）</label><input type="text" inputmode="numeric" id="dvq-send" placeholder="yyy/mm/dd" autocomplete="off" oninput="drvDateMask(this)"></div>
+                    <div id="dvq-ann-wrap"><label for="dvq-ann">互惠公告使用期限（天，非日本時填）</label><input type="text" inputmode="numeric" id="dvq-ann" placeholder="例：90" autocomplete="off" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4);drvQuick()"></div>
+                </div>
+
+                <div id="dv-q-out" style="margin-top:12px"></div>
+            </div>
             <div class="dv-box dv-note" id="dv-foot">載入中…</div>
         </div>
     </div>
@@ -1275,13 +1320,14 @@
 
     function drvPickRegion() {
         const k = document.getElementById('dv-reg').value, sel = document.getElementById('dv-cty');
-        if (!k) { sel.innerHTML = '<option value="">請先選洲別</option>'; document.getElementById('dv-res').innerHTML = ''; return; }
+        if (!k) { DV.cur = null; drvQuick(); sel.innerHTML = '<option value="">請先選洲別</option>'; document.getElementById('dv-res').innerHTML = ''; return; }
+        DV.cur = null; drvQuick();
         sel.innerHTML = '<option value="">請選擇國家（地區）</option>' + DV.data[k].countries.map((c, i) => '<option value="' + i + '">' + dvEsc(c.n) + '</option>').join('');
         document.getElementById('dv-res').innerHTML = '';
     }
     function drvPickCountry() {
         const k = document.getElementById('dv-reg').value, i = document.getElementById('dv-cty').value;
-        if (!k || i === '') { document.getElementById('dv-res').innerHTML = ''; return; }
+        if (!k || i === '') { DV.cur = null; drvQuick(); document.getElementById('dv-res').innerHTML = ''; return; }
         drvShow(k, +i);
     }
     function drvSearch() {
@@ -1314,6 +1360,7 @@
     }
 
     function drvShow(k, i) {
+        DV.cur = { k, i };
         const g = DV.data[k], c = g.countries[i], eu = k === 'eu';
         const clsI = dvCls(c.iu), clsD = eu ? 'unk' : dvCls(c.du), clsE = dvCls(c.de);
         const nm = dvEsc(c.n);
@@ -1332,7 +1379,162 @@
         h += '<div class="dv-box"><div class="dv-sec" style="margin-top:0">📄 原表：' + nm + '對「我國（臺灣）<u>國際駕照</u>」的承認情形</div>' + drvKV([['在當地使用情形', c.iu], ['免考使用期限', c.ip], ['可否免考換照', c.ie], [nmap.in_, c.in_]]);
         h += '<div class="dv-sec">📄 原表：' + nm + '對「我國（臺灣）<u>駕照</u>」的承認情形</div>' + drvKV([['在當地使用情形', c.du], ['可否免考換照', c.de], [nmap.dn, c.dn], ['備註', c.rm]]) + '</div>';
         document.getElementById('dv-res').innerHTML = h;
+        drvQuick();
         document.getElementById('dv-res').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // ========== ⚡ 快速判讀 ==========
+    function drvDateMask(el) {
+        const caret = el.selectionStart == null ? el.value.length : el.selectionStart;
+        const left = el.value.slice(0, caret).replace(/\D/g, '').length;
+        const d = el.value.replace(/\D/g, '').slice(0, 7);
+        const f = d.slice(0, 3) + (d.length > 3 ? '/' + d.slice(3, 5) : '') + (d.length > 5 ? '/' + d.slice(5, 7) : '');
+        el.value = f;
+        let pos = 0, seen = 0; while (pos < f.length && seen < left) { if (/\d/.test(f[pos])) seen++; pos++; }
+        try { el.setSelectionRange(pos, pos); } catch (e) { }
+        drvQuick();
+    }
+    const DVQ_DAY = 86400000;
+    function dqParse(v) {                       // "115/12/05" → UTC 毫秒；無效回 null、空白回 undefined
+        const d = String(v || '').replace(/\D/g, '');
+        if (!d) return undefined;
+        if (d.length !== 7) return null;
+        const y = +d.slice(0, 3) + 1911, m = +d.slice(3, 5), dd = +d.slice(5, 7);
+        const t = Date.UTC(y, m - 1, dd), c = new Date(t);
+        return (c.getUTCFullYear() === y && c.getUTCMonth() === m - 1 && c.getUTCDate() === dd) ? t : null;
+    }
+    const dqFmt = t => { const d = new Date(t); return (d.getUTCFullYear() - 1911) + '/' + String(d.getUTCMonth() + 1).padStart(2, '0') + '/' + String(d.getUTCDate()).padStart(2, '0'); };
+    const dqAddYear = t => { const d = new Date(t); return Date.UTC(d.getUTCFullYear() + 1, d.getUTCMonth(), d.getUTCDate()); };
+    function dqToday() { const n = new Date(Date.now() + 8 * 3600000); return Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate()); }   // 臺北日期
+    const DQ_ICON = { yes: '✅', no: '❌', cond: '⚠️' };
+
+    function drvQuick() {
+        const box = document.getElementById('dv-quick');
+        if (!DV.cur) { box.style.display = 'none'; return; }
+        box.style.display = '';
+        const g = DV.data[DV.cur.k], c = g.countries[DV.cur.i], eu = DV.cur.k === 'eu', nm = c.n, jp = nm === '日本';
+        const ci = dvCls(c.iu), cd = eu ? 'unk' : dvCls(c.du);
+        const lab = { yes: '有互惠', cond: '有互惠（附條件）', no: '無互惠', unk: '原表未明確' };
+        document.getElementById('dv-q-who').innerHTML = '目前查驗：<b>' + dvEsc(nm) + '</b>';
+        document.getElementById('dv-q-rec').innerHTML = '依原表推定：國際駕照 <b>' + lab[ci] + '</b>；' + dvEsc(nm) + '駕照 <b>' + (eu ? '歐洲表未分列，請看原文' : lab[cd]) + '</b>。';
+        document.getElementById('dvq-ann-wrap').style.display = jp ? 'none' : '';
+        if (document.getElementById('dvq-check').value === '' && !box._init) { document.getElementById('dvq-check').value = dqFmt(dqToday()); }
+        box._init = true;
+
+        const tw = document.getElementById('dvq-tw').checked, arc = document.getElementById('dvq-arc').checked, pp = document.getElementById('dvq-pp').checked;
+        const lic = document.getElementById('dvq-lic').value, ov = document.getElementById('dvq-ov').value, susp = document.getElementById('dvq-susp').checked;
+        const E = dqParse(document.getElementById('dvq-entry').value), C = dqParse(document.getElementById('dvq-check').value) || dqToday();
+        const V = dqParse(document.getElementById('dvq-visa').value), L = dqParse(document.getElementById('dvq-lend').value), S = dqParse(document.getElementById('dvq-send').value);
+        const annRaw = document.getElementById('dvq-ann').value, A = annRaw ? +annRaw : null;
+        const out = [], rows = [];      // rows: {cls, title, lines[]}
+        const add = (cls, title, lines) => rows.push({ cls, title, lines });
+        const bad = [E, V, L, S].some(x => x === null) || dqParse(document.getElementById('dvq-check').value) === null;
+
+        // —— 前置：證件 ——
+        let idLines = [];
+        if (!tw && !arc && !pp) add('cond', '（一）證件', ['沒有任何證件可核對身分與入境日期，<b>無法判定</b>；請先查證身分（護照／居留證）。']);
+        else {
+            if (tw) idLines.push('有臺灣身分證（有戶籍國民）：第 55、55-1 條是給<b>入境外籍人士</b>的使用規定，不適用短期免簽證；具中華民國國籍者持外國駕照，依第 50 條第 6 項<b>免考換發</b>普通駕照（本頁判讀僅供參考，請依個案向監理機關確認）。');
+            if (arc) idLines.push('持居留證：屬長期停留，「30 天免簽證」是給<b>短期停留</b>者；國際駕照通常須辦<b>監理簽證</b>（第 55 條第 3 款）。居留滿 6 個月可申請免考換發臺灣駕照（第 50 條第 6 項）。');
+            if (pp && !arc && !tw) idLines.push('持護照入境（短期停留）：適用第 55 條第 3 款，30 天內免簽證，逾 30 天須辦簽證。');
+            add(tw ? 'cond' : 'yes', '（一）證件', idLines);
+        }
+        if (bad) { rows.push({ cls: 'cond', title: '日期', lines: ['有日期格式不對（需 7 碼民國年月日，如 1151205，且須是真的日期）。'] }); }
+
+        // —— 互惠 ——
+        const rI = ov === 'auto' ? ci : (ov === 'yes' ? 'yes' : 'no');
+        const rD = ov === 'auto' ? cd : (ov === 'yes' ? 'yes' : 'no');
+        const baseChk = [];      // 原照／停居留證明效期共同檢查
+        const expired = [];
+        if (L && C > L) expired.push('原駕照已於 ' + dqFmt(L) + ' 到期');
+        if (S && C > S) expired.push('居留／停留證明已於 ' + dqFmt(S) + ' 到期');
+
+        const routes = [];
+        if (susp) routes.push({ cls: 'no', title: '吊銷／吊扣限制', lines: ['駕照受吊銷、註銷、不得考領處分，或吊扣尚未執行完畢者，<b>不得</b>持外國駕照或國際駕照在臺駕車（第 55-2 條）。'] });
+        if (lic === 'none') routes.push({ cls: 'no', title: '駕照', lines: ['沒有有效的外國駕照或國際駕照，不能依第 55、55-1 條駕車。'] });
+
+        // 途徑 A：國際駕照
+        if (lic === 'both' || lic === 'intl') {
+            const ln = [];
+            let cls = 'yes';
+            if (lic === 'intl') { cls = 'cond'; ln.push('只有國際駕照、沒帶原駕照：國際駕照須併同原駕照查驗（第 55 條第 4 款「原照」），請補驗原駕照。'); }
+            if (rI === 'no') { cls = 'no'; ln.push('該國國際駕照<b>無互惠</b>：不能憑國際駕照在臺駕車。'); }
+            else {
+                if (rI === 'unk') { if (cls === 'yes') cls = 'cond'; ln.push('原表對國際駕照沒有明確寫，請先確認互惠。'); }
+                else if (rI === 'cond') { if (cls === 'yes') cls = 'cond'; ln.push('原表對國際駕照有附條件，請對照上方原文。'); }
+                if (E === undefined) { if (cls === 'yes') cls = 'cond'; ln.push('請輸入<b>最新入境日期</b>才能核對 30 天／簽證效期。'); }
+                else if (E !== null) {
+                    if (E > C) { cls = 'no'; ln.push('入境日期（' + dqFmt(E) + '）晚於查驗日期，請檢查輸入。'); }
+                    else {
+                        const days = Math.round((C - E) / DVQ_DAY), free = E + 30 * DVQ_DAY;
+                        if (days <= 30) {
+                            ln.push('入境 ' + dqFmt(E) + '，今天（查驗日）是入境後第 <b>' + days + '</b> 天：仍在 <b>30 天免簽證</b>期間內，最後一日為 ' + dqFmt(free) + (days === 30 ? '（<b>就是最後一天</b>）' : '，剩 ' + (30 - days) + ' 天') + '。');
+                            if (arc && cls === 'yes') { cls = 'cond'; ln.push('持居留證者是否仍適用 30 天免簽證，法條寫的是「短期停留」，請確認已辦簽證或向監理機關確認。'); }
+                        } else {
+                            ln.push('入境 ' + dqFmt(E) + '，已是第 <b>' + days + '</b> 天，<b>超過 30 天</b>：須有監理簽證（第 55 條第 3 款）。');
+                            if (V === undefined) { cls = 'no'; ln.push('<b>未提供簽證效期</b>：沒有簽證就不能憑國際駕照駕車。');}
+                            else if (V !== null) {
+                                const ends = [['簽證', V]]; if (L) ends.push(['原駕照', L]); if (S) ends.push(['居留／停留證明', S]);
+                                ends.sort((a, b) => a[1] - b[1]);
+                                const end = ends[0];
+                                if (C <= end[1]) ln.push('簽證有效至 ' + dqFmt(V) + '；<b>以最先屆滿者為準</b>（' + end[0] + ' ' + dqFmt(end[1]) + '），剩 ' + Math.round((end[1] - C) / DVQ_DAY) + ' 天。簽證最長 1 年（第 55 條第 4 款）。');
+                                else { cls = 'no'; ln.push('<b>' + end[0] + '已於 ' + dqFmt(end[1]) + ' 屆滿</b>，逾期不得駕車（第 55 條第 4 款）。'); }
+                            }
+                        }
+                    }
+                }
+            }
+            if (expired.length && cls !== 'no') { cls = 'no'; ln.push('<b>' + expired.join('；') + '</b>。'); }
+            routes.push({ cls, title: '途徑 A：憑國際駕照（併原駕照）', lines: ln });
+        }
+        // 途徑 B：該國駕照（依互惠直接使用）
+        if (lic === 'both' || lic === 'own') {
+            const ln = []; let cls = 'yes';
+            if (rD === 'no') { cls = 'no'; ln.push(dvEsc(nm) + '駕照<b>無互惠</b>：不能直接在臺使用。'); }
+            else {
+                if (eu && ov === 'auto') { cls = 'cond'; ln.push('歐洲表未單獨列出本國駕照使用情形，請看上方「相關規定」或向監理機關確認互惠。'); }
+                else if (rD === 'unk') { cls = 'cond'; ln.push('原表沒有明確寫，請先確認互惠。'); }
+                else if (rD === 'cond') { cls = 'cond'; ln.push('原表有附條件，請對照上方原文。'); }
+                if (E === undefined) { if (cls === 'yes') cls = 'cond'; ln.push('請輸入<b>最新入境日期</b>才能核對使用期限。'); }
+                else if (E !== null) {
+                    if (E > C) { cls = 'no'; ln.push('入境日期（' + dqFmt(E) + '）晚於查驗日期，請檢查輸入。'); }
+                    else {
+                        let end = null, why = '';
+                        if (jp) { end = dqAddYear(E); why = '日本駕照＋中文譯本＋護照：自入境翌日起 1 年內（公路局臺日互惠公告）'; }
+                        else if (A) { end = E + A * DVQ_DAY; why = '依你填的互惠公告期限 ' + A + ' 天'; }
+                        if (end == null) { if (cls === 'yes') cls = 'cond'; ln.push('使用期限依交通部互惠公告（第 55-1 條），請查公告後在「互惠公告使用期限」填入天數，或向監理機關確認。'); }
+                        else {
+                            const ends = [['互惠使用期限', end]]; if (L) ends.push(['原駕照', L]); if (S) ends.push(['居留／停留證明', S]);
+                            ends.sort((a, b) => a[1] - b[1]); const e0 = ends[0];
+                            ln.push(why + '，期限至 ' + dqFmt(end) + '。');
+                            if (C <= e0[1]) ln.push('目前仍在期間內（以最先屆滿者為準：' + e0[0] + ' ' + dqFmt(e0[1]) + '，剩 ' + Math.round((e0[1] - C) / DVQ_DAY) + ' 天）。');
+                            else { cls = 'no'; ln.push('<b>' + e0[0] + '已於 ' + dqFmt(e0[1]) + ' 屆滿</b>，不得再駕車。'); }
+                        }
+                    }
+                }
+                if (jp) ln.push('日本駕照須附中文譯本（日本台灣交流協會或 JAF 核發），僅限駕照所載車類。');
+            }
+            if (expired.length && cls !== 'no') { cls = 'no'; ln.push('<b>' + expired.join('；') + '</b>。'); }
+            routes.push({ cls, title: '途徑 B：憑' + nm + '駕照（第 55-1 條，依互惠）', lines: ln });
+        }
+        rows.push(...routes);
+
+        // —— 綜合 ——
+        const rt = routes.filter(r => /^途徑/.test(r.title));
+        let overall, oc;
+        if (susp) { overall = '不得駕車（第 55-2 條：駕照受吊銷／註銷／不得考領或吊扣未執行完畢）'; oc = 'no'; }
+        else if (!tw && !arc && !pp) { overall = '無法判定（缺少證件）'; oc = 'cond'; }
+        else if (lic === 'none') { overall = '不能依第 55、55-1 條駕車（無有效駕照）'; oc = 'no'; }
+        else if (bad) { overall = '日期輸入有誤，請修正'; oc = 'cond'; }
+        else if (tw) { overall = '有臺灣身分證：不適用外籍人士規定，請改依第 50 條第 6 項換照辦理'; oc = 'cond'; }
+        else if (rt.some(r => r.cls === 'yes')) { oc = 'yes'; const w = rt.filter(r => r.cls === 'yes').map(r => r.title.split('：')[0].replace('途徑 ', '')); overall = '依途徑 ' + w.join('、') + ' 皆可駕車（仍請確認車類，尤其機車）'; }
+        else if (rt.some(r => r.cls === 'cond')) { oc = 'cond'; overall = '需補資料或再確認後才能判定'; }
+        else { oc = 'no'; overall = '不符規定，不能憑外國／國際駕照駕車'; }
+
+        let h = '<div class="dv-row ' + oc + '"><div class="dv-q">綜合判讀</div><div class="dv-a"><span class="dv-badge">' + ({ yes: '可', no: '不可', cond: '需確認' }[oc]) + '</span>' + overall + '</div></div>';
+        h += rows.map(r => '<div class="dv-row ' + r.cls + '"><div class="dv-q">' + DQ_ICON[r.cls] + ' ' + r.title + '</div><div class="dv-a" style="font-size:14px">' + r.lines.map(x => '<div>' + x + '</div>').join('') + '</div></div>').join('');
+        h += '<div class="dv-note" style="margin-top:6px">• 30 天以「入境翌日起算、入境日＋30 天為最後一日」計（法條僅寫「三十天以內」，未明定起算方式，我信心：中），臨界日請以監理機關認定為準。<br>• 本判讀依道路交通安全規則第 50、55、55-1、55-2 條與公路局互惠表推定，<b>非官方認定</b>；車類、機車與個案例外請向監理單位確認。</div>';
+        document.getElementById('dv-q-out').innerHTML = h;
     }
 
     // ========== 📜 法條查詢 ==========
