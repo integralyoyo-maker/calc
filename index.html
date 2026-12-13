@@ -481,6 +481,12 @@
             <div class="dv-box" id="dv-quick" style="display:none">
                 <div class="dv-sec" style="margin-top:0">⚡ 快速判讀（現場查驗）</div>
                 <div class="dv-note" id="dv-q-who" style="margin-bottom:6px"></div>
+                <label for="dvq-veh">駕駛車種（決定舉發條款與罰鍰）</label>
+                <select id="dvq-veh" onchange="drvQuick()">
+                    <option value="car">汽車（小型車）</option>
+                    <option value="mot">機車</option>
+                    <option value="big">聯結車、大客車、大貨車</option>
+                </select>
 
                 <div class="dv-sec">（一）證件：身分證／居留證／護照</div>
                 <div class="dv-chk">
@@ -1450,6 +1456,7 @@
         if (L && C > L) expired.push('原駕照已於 ' + dqFmt(L) + ' 到期');
         if (S && C > S) expired.push('居留／停留證明已於 ' + dqFmt(S) + ' 到期');
 
+        let flagVisaOver = false, flagNoVisa = false;
         const routes = [];
         if (susp) routes.push({ cls: 'no', title: '吊銷／吊扣限制', lines: ['駕照受吊銷、註銷、不得考領處分，或吊扣尚未執行完畢者，<b>不得</b>持外國駕照或國際駕照在臺駕車（第 55-2 條）。'] });
         if (lic === 'none') routes.push({ cls: 'no', title: '駕照', lines: ['沒有有效的外國駕照或國際駕照，不能依第 55、55-1 條駕車。'] });
@@ -1473,13 +1480,13 @@
                             if (arc && cls === 'yes') { cls = 'cond'; ln.push('持居留證者是否仍適用 30 天免簽證，法條寫的是「短期停留」，請確認已辦簽證或向監理機關確認。'); }
                         } else {
                             ln.push('入境 ' + dqFmt(E) + '，已是第 <b>' + days + '</b> 天，<b>超過 30 天</b>：須有監理簽證（第 55 條第 3 款）。');
-                            if (V === undefined) { cls = 'no'; ln.push('<b>未提供簽證效期</b>：沒有簽證就不能憑國際駕照駕車。');}
+                            if (V === undefined) { cls = 'no'; flagNoVisa = true; ln.push('<b>未提供簽證效期</b>：沒有簽證就不能憑國際駕照駕車。');}
                             else if (V !== null) {
                                 const ends = [['簽證', V]]; if (L) ends.push(['原駕照', L]); if (S) ends.push(['居留／停留證明', S]);
                                 ends.sort((a, b) => a[1] - b[1]);
                                 const end = ends[0];
                                 if (C <= end[1]) ln.push('簽證有效至 ' + dqFmt(V) + '；<b>以最先屆滿者為準</b>（' + end[0] + ' ' + dqFmt(end[1]) + '），剩 ' + Math.round((end[1] - C) / DVQ_DAY) + ' 天。簽證最長 1 年（第 55 條第 4 款）。');
-                                else { cls = 'no'; ln.push('<b>' + end[0] + '已於 ' + dqFmt(end[1]) + ' 屆滿</b>，逾期不得駕車（第 55 條第 4 款）。'); if (end[0] === '簽證') ln.push('參考交通部 110.07.28 交路字第 1100408771 號函：國際駕照簽證逾期仍駕車，依處罰條例第 22 條第 1 項第 7 款「駕駛執照逾有效期間仍駕車」舉發。'); }
+                                else { cls = 'no'; ln.push('<b>' + end[0] + '已於 ' + dqFmt(end[1]) + ' 屆滿</b>，逾期不得駕車（第 55 條第 4 款）。'); if (end[0] === '簽證') flagVisaOver = true; if (end[0] === '簽證') ln.push('參考交通部 110.07.28 交路字第 1100408771 號函：國際駕照簽證逾期仍駕車，依處罰條例第 22 條第 1 項第 7 款「駕駛執照逾有效期間仍駕車」舉發。'); }
                             }
                         }
                     }
@@ -1532,7 +1539,23 @@
         else if (rt.some(r => r.cls === 'cond')) { oc = 'cond'; overall = '需補資料或再確認後才能判定'; }
         else { oc = 'no'; overall = '不符規定，不能憑外國／國際駕照駕車'; }
 
-        let h = '<div class="dv-row ' + oc + '"><div class="dv-q">綜合判讀</div><div class="dv-a"><span class="dv-badge">' + ({ yes: '可', no: '不可', cond: '需確認' }[oc]) + '</span>' + overall + '</div></div>';
+        const veh = document.getElementById('dvq-veh').value, big = veh === 'big';
+        let vt = { yes: '合格', no: '不合格', cond: '資料不足／需確認' }[oc], enf = '';
+        if (tw) vt = '本頁不適用（有臺灣身分證）';
+        if (oc === 'no' && !tw) {
+            const L21 = '<a href="javascript:void(0)" onclick="showPage(\'laws\')" style="color:inherit">處罰條例</a>';
+            if (!susp && lic !== 'none' && flagVisaOver && !rt.some(r => r.cls === 'yes')) {
+                enf = '<b>舉發依據（簽證逾期）</b>：依交通部 110.07.28 函，處罰條例<b>第 22 條第 1 項第 7 款</b>「駕駛執照逾有效期間仍駕車」（舉發駕駛人）。';
+            } else {
+                const kind = susp ? '吊銷／註銷仍駕車 → ' + (big ? '第 21-1 條第 1 項第 5 款' : '第 21 條第 1 項第 4 款') + '；吊扣期間駕車 → ' + (big ? '第 21-1 條第 1 項第 7 款' : '第 21 條第 1 項第 5 款') + '（依第 55-2 條不得用外國駕照，此為我的推論，信心：中）'
+                    : (big ? '第 21-1 條第 1 項第 1 款（未領有駕駛執照駕車）' : '第 21 條第 1 項第 1 款（未領有駕駛執照駕駛' + (veh === 'mot' ? '機車' : '小型車') + '）');
+                if (big) enf = '<b>舉發依據</b>：<br>• 駕駛人＋車主：' + kind + '，<b>各</b>處 4 萬～8 萬元，並當場移置保管。<br>• 牌照：第 21-1 條<b>第 5 項</b>，移置保管時扣繳牌照並吊扣 3 個月。<br>• 車主免罰：已善盡查證駕駛人駕照資格之注意者不罰（第 21-1 條<b>第 6 項</b>）。';
+                else enf = '<b>舉發依據</b>：<br>• 罰駕駛人：' + kind + '，處 ' + (veh === 'mot' ? '1.8 萬～3.6 萬' : '3.6 萬～6 萬') + ' 元，並當場移置保管。<br>• 代保管（扣繳）車牌：第 21 條<b>第 6 項</b>（移置保管時扣繳牌照，吊扣牌照 3 個月）。<br>• 罰車主：第 21 條<b>第 7 項</b>（非駕駛人之所有人依第 1 項處罰鍰）；已善盡查證注意者免罰（<b>第 9 項</b>）。';
+                if (flagNoVisa && !susp && lic !== 'none') enf += '<br>⚠️ 本案是「停留逾 30 天、未辦簽證」：函釋（93.10.14 書函）僅說「無照駕車」從嚴解釋為「未領有駕駛執照」，<b>沒有明確指示此情形是否適用第 21 條</b>，舉發前請向上級或監理機關確認。';
+                enf += '<br>十年內第二次以上違反，依同條第 2 項加重（需查前科）。';
+            }
+        }
+        let h = '<div class="dv-row ' + oc + '" style="padding:14px 12px"><div class="dv-q">判定結果</div><div style="font-size:30px;font-weight:900;line-height:1.3">' + (oc === 'yes' && !tw ? '✅ ' : oc === 'no' && !tw ? '❌ ' : '⚠️ ') + vt + '</div><div class="dv-a" style="font-size:14px;margin-top:4px">' + overall + '</div>' + (enf ? '<div class="dv-a" style="font-size:14px;margin-top:8px;border-top:1px dashed var(--border-color);padding-top:8px">' + enf + '</div>' : '') + '</div>';
         h += rows.map(r => '<div class="dv-row ' + r.cls + '"><div class="dv-q">' + DQ_ICON[r.cls] + ' ' + r.title + '</div><div class="dv-a" style="font-size:14px">' + r.lines.map(x => '<div>' + x + '</div>').join('') + '</div></div>').join('');
         h += '<div class="dv-note" style="margin-top:6px">• 30 天以「入境翌日起算、入境日＋30 天為最後一日」計（法條僅寫「三十天以內」，未明定起算方式，我信心：中），臨界日請以監理機關認定為準。<br>• 本判讀依道路交通安全規則第 50、55、55-1、55-2 條與公路局互惠表推定，<b>非官方認定</b>；車類、機車與個案例外請向監理單位確認。</div>';
         document.getElementById('dv-q-out').innerHTML = h;
