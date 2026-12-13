@@ -1413,7 +1413,7 @@
     const dqFmt = t => { const d = new Date(t); return (d.getUTCFullYear() - 1911) + '/' + String(d.getUTCMonth() + 1).padStart(2, '0') + '/' + String(d.getUTCDate()).padStart(2, '0'); };
     const dqAddYear = t => { const d = new Date(t); return Date.UTC(d.getUTCFullYear() + 1, d.getUTCMonth(), d.getUTCDate()); };
     function dqToday() { const n = new Date(Date.now() + 8 * 3600000); return Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate()); }   // 臺北日期
-    const DQ_ICON = { yes: '✅', no: '❌', cond: '⚠️' };
+    const DQ_ICON = { yes: '✅', no: '❌', cond: '⚠️', unk: 'ℹ️' };
 
     function drvQuick() {
         const box = document.getElementById('dv-quick');
@@ -1442,9 +1442,9 @@
         if (!tw && !arc && !pp) add('cond', '（一）證件', ['沒有任何證件可核對身分與入境日期，<b>無法判定</b>；請先查證身分（護照／居留證）。']);
         else {
             if (tw) idLines.push('有臺灣身分證（有戶籍國民）：第 55、55-1 條是給<b>入境外籍人士</b>的使用規定，不適用短期免簽證；具中華民國國籍者持外國駕照，依第 50 條第 6 項<b>免考換發</b>普通駕照（本頁判讀僅供參考，請依個案向監理機關確認）。');
-            if (arc) idLines.push('持居留證：屬長期停留，「30 天免簽證」是給<b>短期停留</b>者；國際駕照通常須辦<b>監理簽證</b>（第 55 條第 3 款）。居留滿 6 個月可申請免考換發臺灣駕照（第 50 條第 6 項）。');
+            if (arc) idLines.push('持居留證：屬長期停留，「30 天免簽證」是給<b>短期停留</b>者；國際駕照通常須辦<b>監理簽證</b>（第 55 條第 3 款）。居留滿 6 個月是否可免考換發臺灣駕照（第 50 條第 6 項），要看<b>該國有無互惠</b>，見上方「居留滿 6 個月」判讀。');
             if (pp && !arc && !tw) idLines.push('持護照入境（短期停留）：適用第 55 條第 3 款，30 天內免簽證，逾 30 天須辦簽證。');
-            add(tw ? 'cond' : 'yes', '（一）證件', idLines);
+            add(tw ? 'cond' : 'unk', '（一）證件（僅供核對身分，不是判定結果）', idLines);
         }
         if (bad) { rows.push({ cls: 'cond', title: '日期', lines: ['有日期格式不對（需 7 碼民國年月日，如 1151205，且須是真的日期）。'] }); }
 
