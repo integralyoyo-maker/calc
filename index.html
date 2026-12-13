@@ -478,7 +478,6 @@
                 <label for="dv-cty">② 選擇國家（地區）</label>
                 <select id="dv-cty" onchange="drvPickCountry()"><option value="">請先選洲別</option></select>
             </div>
-            <div id="dv-res"></div>
             <div class="dv-box" id="dv-quick" style="display:none">
                 <div class="dv-sec" style="margin-top:0">⚡ 快速判讀（現場查驗）</div>
                 <div class="dv-note" id="dv-q-who" style="margin-bottom:6px"></div>
@@ -519,6 +518,7 @@
 
                 <div id="dv-q-out" style="margin-top:12px"></div>
             </div>
+            <div id="dv-res"></div>
             <div class="dv-box dv-note" id="dv-foot">載入中…</div>
         </div>
     </div>
@@ -1369,13 +1369,14 @@
         const eMsg = { yes: '推定<b>居留滿 6 個月</b>以上者，可免考換發我國同等車類普通駕照（安全規則第 50 條第 6 項；須體格檢查、駕照經我駐外館處驗證，非英文須附中文譯本）。', cond: '有附帶條件，推定可免考換照，但條件請看下方原文（如限車類、需證明文件）。', no: '推定<b>不能</b>免考換發我國駕照，須依一般程序考領。', unk: '原表沒有明確寫，請看下方原文。' }[clsE];
         const lab = (t) => t;
         const nmap = k === 'na' ? { in_: '使用方式', dn: '使用方式' } : { in_: '備註', dn: eu ? '相關規定' : '備註' };
+        const hk = /香港/.test(c.n) ? '<div class="dv-note" style="margin-top:6px">🏍️ 交通部 111.03.03 交路字第 1110038410 號函：持香港小型車駕照或國際駕照，可駕小型車，<b>不可駕普通輕型機車</b>。</div>' : '';
         let h = '<div class="dv-box"><div class="dv-h">' + nm + '</div><div class="dv-sub">' + dvEsc(g.region) + '｜原表資料日期 ' + dvEsc(dvRoc(g.ver)) + '</div>';
         h += '<div class="dv-sec">📌 來臺開車（依互惠原則推定）</div>';
         h += drvRow('持「' + nm + '核發的國際駕照」來臺', clsI, iMsg, c.iu);
         h += drvRow('持「' + nm + '駕照」來臺', clsD, dMsg, eu ? '' : c.du);
         h += drvRow('居留滿 6 個月：持「' + nm + '駕照」免考換臺灣駕照', clsE, eMsg, c.de);
         if (c.n === '日本') h += '<div class="dv-jp"><b>🇯🇵 臺日駕照互惠（公路局公告）</b>：日本人短期在臺，憑<b>日本駕照＋中文譯本＋護照</b>，可自入境翌日起 <b>1 年內</b>駕車（96/9/21 起）；限日本駕照所載車類，營業計程車、營業大客車不適用。中文譯本由日本台灣交流協會（臺北、高雄事務所）或日本自動車連盟（JAF）核發。居留 6 個月以上可免考換發臺灣普通駕照（97/10/1 起）。<br>資料：<a target="_blank" rel="noopener" href="https://www.thb.gov.tw/cp.aspx?n=251">公路局「臺日駕照互惠」</a>（頁面更新 115/9/11）。</div>';
-        h += '<div class="dv-note" style="margin-top:8px">🏍️ 原文若沒有提到<mark>機車</mark>，不代表可以騎，請向公路局／監理站確認。</div></div>';
+        h += '<div class="dv-note" style="margin-top:8px">🏍️ 原文若沒有提到<mark>機車</mark>，不代表可以騎，請向公路局／監理站確認。</div>' + hk + '</div>';
         h += '<div class="dv-box"><div class="dv-sec" style="margin-top:0">📄 原表：' + nm + '對「我國（臺灣）<u>國際駕照</u>」的承認情形</div>' + drvKV([['在當地使用情形', c.iu], ['免考使用期限', c.ip], ['可否免考換照', c.ie], [nmap.in_, c.in_]]);
         h += '<div class="dv-sec">📄 原表：' + nm + '對「我國（臺灣）<u>駕照</u>」的承認情形</div>' + drvKV([['在當地使用情形', c.du], ['可否免考換照', c.de], [nmap.dn, c.dn], ['備註', c.rm]]) + '</div>';
         document.getElementById('dv-res').innerHTML = h;
@@ -1478,7 +1479,7 @@
                                 ends.sort((a, b) => a[1] - b[1]);
                                 const end = ends[0];
                                 if (C <= end[1]) ln.push('簽證有效至 ' + dqFmt(V) + '；<b>以最先屆滿者為準</b>（' + end[0] + ' ' + dqFmt(end[1]) + '），剩 ' + Math.round((end[1] - C) / DVQ_DAY) + ' 天。簽證最長 1 年（第 55 條第 4 款）。');
-                                else { cls = 'no'; ln.push('<b>' + end[0] + '已於 ' + dqFmt(end[1]) + ' 屆滿</b>，逾期不得駕車（第 55 條第 4 款）。'); }
+                                else { cls = 'no'; ln.push('<b>' + end[0] + '已於 ' + dqFmt(end[1]) + ' 屆滿</b>，逾期不得駕車（第 55 條第 4 款）。'); if (end[0] === '簽證') ln.push('參考交通部 110.07.28 交路字第 1100408771 號函：國際駕照簽證逾期仍駕車，依處罰條例第 22 條第 1 項第 7 款「駕駛執照逾有效期間仍駕車」舉發。'); }
                             }
                         }
                     }
