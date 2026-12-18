@@ -20,7 +20,7 @@ LAWS = [  # (pcode, 法規名, 臺北市站代碼；None 表示用候選代碼�
     ('D0080029', '道路交通標誌標線號誌設置規則', 'FL012456'),
     ('D0080090', '道路交通事故處理辦法', None),
 ]
-CANDIDATES = ['FL012536', 'FL064194', 'FL075011', 'FL012599', 'FL029606']
+CANDIDATES = ['FL012461', 'FL012443', 'FL012536'] + ['FL0124%02d' % i for i in range(57, 71)] + ['FL064194', 'FL075011', 'FL012599', 'FL029606']
 WEEKLY_REL = True
 now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime('%Y-%m-%d %H:%M')
 log = []
@@ -105,6 +105,7 @@ def resolve_id(name, cands):
         try:
             h = get('/Law/LawSearch/LawInformation/' + c)
             t = re.search(r'<title>(.*?)</title>', h, re.S)
+            say('  候選 %s = %s' % (c, t.group(1).split('|')[0].strip() if t else '?'))
             if t and t.group(1).split('|')[0].strip() == name: return c
         except Exception as e: say('候選 %s 失敗 %r' % (c, e))
     return None
@@ -129,8 +130,13 @@ def run_law(pcode, name, lid):
             try: h = get(path)
             except Exception as e: say('  %s 失敗：%r' % (d, e)); raise
             a = parse_articles(h)
-            if not a: raise RuntimeError('%s 版本 %s 解析不到條文' % (name, d))
+            if not a:
+                dbg = os.path.join(HIST, '_debug'); os.makedirs(dbg, exist_ok=True)
+                i = h.find('law-content'); open(os.path.join(dbg, '%s-%s.html' % (lid, d)), 'w', encoding='utf-8').write(h[max(i - 300, 0):i + 6000])
+                say('  版本 %s 解析不到條文，略過（樣本已存 _debug）' % d); continue
             texts[d] = a
+        versions = [d for d in versions if d in texts]
+        if not versions: raise RuntimeError(name + ' 沒有任何版本可解析')
         latest_arts = texts[versions[-1]]
         hist = {}
         for i in range(1, len(versions)):
