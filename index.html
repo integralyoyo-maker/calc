@@ -228,12 +228,24 @@
         #laws .lw-hasfig { margin-right:4px; }
         #laws .lw-hist { margin-top:10px; border-top:1px dashed var(--border-color); padding-top:6px; }
         #laws .lw-hh { display:flex; align-items:center; gap:8px; padding:6px 0; cursor:pointer; }
-        #laws .lw-hbtn { font-size:11px; padding:2px 7px; border-radius:5px; background:#ff7eb6; color:#fff; flex:none; }
-        #laws .lw-hv.open .lw-hbtn { background:#c2185b; }
-        #laws .lw-hd { font-size:14px; font-weight:800; color:var(--lw-ac); }
+        #laws .lw-hz { color:var(--lw-ac); font-size:12px; transition:transform .15s; }
+        #laws .lw-hv.open .lw-hz { transform:rotate(180deg); }
+        #laws .lw-hd { font-size:14px; font-weight:800; color:var(--lw-ac); text-decoration:underline dotted; text-underline-offset:3px; }
         #laws .lw-hb { display:none; margin:2px 0 8px 8px; padding:8px 10px; border-left:3px solid #ff7eb6; background:rgba(128,128,128,.08); border-radius:0 8px 8px 0; font-size:14px; line-height:1.7; }
         #laws .lw-hv.open .lw-hb { display:block; }
         #laws .lw-hl.lw-hi { padding-left:1.2em; }
+        #laws .lw-rel { margin-top:10px; }
+        #laws .lw-rbs { display:flex; flex-wrap:wrap; gap:6px; }
+        #laws .lw-rb { border:1px solid var(--lw-ac); background:transparent; color:var(--lw-ac); border-radius:16px; padding:5px 12px; font-size:13px; font-weight:700; cursor:pointer; }
+        #laws .lw-rb.on { background:var(--lw-ac); color:#fff; }
+        #laws .lw-rp { margin-top:6px; }
+        #laws .lw-ri { padding:8px 4px; border-bottom:1px solid var(--border-color); font-size:14px; line-height:1.6; }
+        #laws .lw-ri a { color:var(--lw-ac); font-weight:700; }
+        #laws .lw-ri .lw-rs { color:var(--text-muted, #888); font-size:13px; }
+        #laws .lw-ri details summary { cursor:pointer; font-size:13px; color:var(--lw-ac); }
+        #laws .lw-ri details div { white-space:pre-wrap; font-size:13px; margin-top:4px; }
+        #laws .lw-rsrc { font-size:12px; color:var(--text-muted, #888); margin-top:6px; }
+        #laws .lw-more { width:100%; margin-top:6px; padding:7px; border:1px dashed var(--lw-ac); background:transparent; color:var(--lw-ac); border-radius:8px; cursor:pointer; }
         #laws .lw-off { display:inline-block; font-size:13px; margin-top:8px; color:var(--lw-ac); }
         #laws .lw-empty { text-align:center; padding:36px 10px; color:var(--lw-mut); line-height:1.8; }
     </style>
@@ -1600,6 +1612,7 @@
             if (!r.ok) throw new Error('HTTP ' + r.status);
             const d = await r.json();
             try { const hr = await fetch('data/laws/hist/' + p + '.json', { cache: 'no-cache' }); d.hist = hr.ok ? await hr.json() : {}; } catch (_) { d.hist = {}; }
+            try { const rr = await fetch('data/laws/rel/' + p + '.json', { cache: 'no-cache' }); d.rel = rr.ok ? await rr.json() : null; } catch (_) { d.rel = null; }
             d.arts = d.articles.filter(a => a.t === 'A').map(a => ({ no: a.no, key: lwKey(a.no), c: a.c, paras: lwParse(a.c) }));
             LW.cache[p] = d;
         }
@@ -1678,12 +1691,50 @@
         let histHtml = '';
         const hv = law.hist && law.hist[a.key];
         if (hv && hv.length) {
-            histHtml = '<div class="lw-hist">' + hv.map(v => '<div class="lw-hv"><div class="lw-hh" onclick="this.parentNode.classList.toggle(\'open\')"><span class="lw-hbtn">內容</span><span class="lw-hd">--' + cdEsc(v.d) + '修正前條文--</span></div><div class="lw-hb">' +
+            histHtml = '<div class="lw-hist">' + hv.map(v => '<div class="lw-hv"><div class="lw-hh" onclick="this.parentNode.classList.toggle(\'open\')"><span class="lw-hd">--' + cdEsc(v.d) + '修正前條文--</span><span class="lw-hz">▾</span></div><div class="lw-hb">' +
                 v.lines.map(t => { const ind = /^[\u3000\s]/.test(t) ? ' lw-hi' : ''; return '<div class="lw-hl' + (/^[一二三四五六七八九十]+、/.test(t.trim()) ? ' lw-hi' : ind) + '">' + cdEsc(t.trim()) + '</div>'; }).join('') + '</div></div>').join('') + '</div>';
+        }
+        // 相關解釋令函／大法官解釋／裁判（資料來源：臺北市法規查詢系統）
+        let relHtml = '';
+        const R = law.rel;
+        if (R) {
+            const ni = (R.i && R.i[a.key] || []).length, nc = (R.c && R.c[a.key] || []).length, nj = (R.jk && R.jk.indexOf(a.key) >= 0) ? (R.jn && R.jn[a.key]) || 1 : 0;
+            const bt = (k, label, n) => n ? '<button type="button" class="lw-rb" onclick="lwRel(this,\'' + k + '\')">' + label + '（' + n + '）</button>' : '';
+            const b = bt('i', '相關解釋令函', ni) + bt('c', '相關大法官解釋', nc) + bt('j', '相關裁判', nj);
+            if (b) relHtml = '<div class="lw-rel" data-p="' + law.pcode + '" data-k="' + cdEsc(a.key) + '"><div class="lw-rbs">' + b + '</div><div class="lw-rp"></div></div>';
         }
         return '<article class="lw-card' + (opt.open ? ' open' : '') + '"><div class="lw-ch" onclick="this.parentNode.classList.toggle(\'open\')"><span class="lw-no">第 ' + cdEsc(a.key) + ' 條</span>' +
             (opt.tag ? '<span class="lw-lawtag">' + cdEsc(opt.tag) + '</span>' : '') + (fg ? '<span class="lw-hasfig" title="含圖例">🖼️</span>' : '') + '<span class="lw-pv">' + cdEsc(first.slice(0, 40)) + '</span></div>' +
-            '<div class="lw-body">' + body + figHtml + histHtml + '<a class="lw-off" target="_blank" rel="noopener" href="' + url + '">在全國法規資料庫查看第 ' + cdEsc(a.key) + ' 條 ↗</a></div></article>';
+            '<div class="lw-body">' + body + figHtml + histHtml + relHtml + '<a class="lw-off" target="_blank" rel="noopener" href="' + url + '">在全國法規資料庫查看第 ' + cdEsc(a.key) + ' 條 ↗</a></div></article>';
+    }
+    const LW_T = 'https://laws.gov.taipei';
+    async function lwRel(btn, kind) {
+        const box = btn.closest('.lw-rel'), panel = box.querySelector('.lw-rp'), p = box.dataset.p, k = box.dataset.k, law = LW.cache[p];
+        const was = btn.classList.contains('on');
+        box.querySelectorAll('.lw-rb').forEach(x => x.classList.remove('on'));
+        if (was) { panel.innerHTML = ''; return; }
+        btn.classList.add('on');
+        const src = '<div class="lw-rsrc">資料來源：<a href="' + LW_T + '/Law/LawSearch/LawInformation/' + cdEsc(law.rel._meta.lid) + '" target="_blank" rel="noopener">臺北市法規查詢系統</a>（臺北市政府法務局，政府網站資料開放授權）；內容以原網站為準。</div>';
+        if (kind === 'i') {
+            panel.innerHTML = (law.rel.i[k] || []).map(x => '<div class="lw-ri"><a target="_blank" rel="noopener" href="' + LW_T + '/Law/Interpretation/Content/' + encodeURIComponent(x[1]) + '">' + cdEsc(x[0]) + '</a><div class="lw-rs">要旨：' + cdEsc(x[2]) + '</div></div>').join('') + src;
+        } else if (kind === 'c') {
+            panel.innerHTML = (law.rel.c[k] || []).map(x => '<div class="lw-ri"><a target="_blank" rel="noopener" href="' + LW_T + '/Law/Judge/CourtContent/' + x[1] + '">' + cdEsc(x[0]) + '</a>' + (law.rel.x[x[1]] ? '<details><summary>解釋文</summary><div>' + cdEsc(law.rel.x[x[1]]) + '</div></details>' : '') + '</div>').join('') + src;
+        } else {
+            panel.innerHTML = '<div class="lw-rs">載入中…</div>';
+            try {
+                if (!law.relj) { const r = await fetch('data/laws/rel/' + p + '-j.json', { cache: 'no-cache' }); law.relj = r.ok ? await r.json() : {}; }
+                const list = law.relj[k] || [];
+                let shown = 0;
+                const draw = () => {
+                    const n = Math.min(shown + 50, list.length);
+                    let h = list.slice(0, n).map((x, i) => '<div class="lw-ri">' + (i + 1) + '. <a target="_blank" rel="noopener" href="' + LW_T + '/Law/Judge/JudgeContent/' + x[1] + '">' + cdEsc(x[0]) + '</a>' + (x[2] ? '<div class="lw-rs">案由：' + cdEsc(x[2]) + '</div>' : '') + '</div>').join('');
+                    if (n < list.length) h += '<button type="button" class="lw-more">再顯示 50 筆（共 ' + list.length + ' 筆）</button>';
+                    panel.innerHTML = h + src; shown = n;
+                    const mb = panel.querySelector('.lw-more'); if (mb) mb.onclick = draw;
+                };
+                draw();
+            } catch (e) { panel.innerHTML = '<div class="lw-rs">載入失敗，請稍後再試。</div>'; }
+        }
     }
     function lawSearch(fromPick) {
         if (!fromPick) LW.q = document.getElementById('lw-q').value;

@@ -171,6 +171,7 @@ def run_law(pcode, name, lid):
             say('  第%s條相關資料失敗：%r' % (k, e))
             return
     rel['x'] = cx_text
+    rel['jk'] = sorted(relj.keys()); rel['jn'] = {k: len(v) for k, v in relj.items()}
     rel['_meta'] = {'updated': now, 'lid': lid, 'source': '臺北市法規查詢系統（臺北市政府法務局）'}
     json.dump(rel, open(os.path.join(REL, pcode + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     json.dump(relj, open(os.path.join(REL, pcode + '-j.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))

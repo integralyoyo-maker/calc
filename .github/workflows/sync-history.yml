@@ -9,6 +9,9 @@ on:
       - '.github/workflows/sync-history.yml'
 permissions:
   contents: write
+concurrency:
+  group: sync-history
+  cancel-in-progress: true
 jobs:
   sync:
     runs-on: ubuntu-latest
