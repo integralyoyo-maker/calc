@@ -226,6 +226,14 @@
         #laws .lw-figt { font-size:12px; opacity:.7; margin-bottom:6px; }
         #laws .lw-fig { display:block; max-width:100%; height:auto; background:#fff; border-radius:8px; margin:6px 0; }
         #laws .lw-hasfig { margin-right:4px; }
+        #laws .lw-hist { margin-top:10px; border-top:1px dashed var(--border-color); padding-top:6px; }
+        #laws .lw-hh { display:flex; align-items:center; gap:8px; padding:6px 0; cursor:pointer; }
+        #laws .lw-hbtn { font-size:11px; padding:2px 7px; border-radius:5px; background:#ff7eb6; color:#fff; flex:none; }
+        #laws .lw-hv.open .lw-hbtn { background:#c2185b; }
+        #laws .lw-hd { font-size:14px; font-weight:800; color:var(--lw-ac); }
+        #laws .lw-hb { display:none; margin:2px 0 8px 8px; padding:8px 10px; border-left:3px solid #ff7eb6; background:rgba(128,128,128,.08); border-radius:0 8px 8px 0; font-size:14px; line-height:1.7; }
+        #laws .lw-hv.open .lw-hb { display:block; }
+        #laws .lw-hl.lw-hi { padding-left:1.2em; }
         #laws .lw-off { display:inline-block; font-size:13px; margin-top:8px; color:var(--lw-ac); }
         #laws .lw-empty { text-align:center; padding:36px 10px; color:var(--lw-mut); line-height:1.8; }
     </style>
@@ -1591,6 +1599,7 @@
             const r = await fetch('data/laws/' + p + '.json', { cache: 'no-cache' });
             if (!r.ok) throw new Error('HTTP ' + r.status);
             const d = await r.json();
+            try { const hr = await fetch('data/laws/hist/' + p + '.json', { cache: 'no-cache' }); d.hist = hr.ok ? await hr.json() : {}; } catch (_) { d.hist = {}; }
             d.arts = d.articles.filter(a => a.t === 'A').map(a => ({ no: a.no, key: lwKey(a.no), c: a.c, paras: lwParse(a.c) }));
             LW.cache[p] = d;
         }
@@ -1665,9 +1674,16 @@
             for (let i = 1; i <= fg.n; i++) figHtml += '<img class="lw-fig" loading="lazy" alt="第 ' + cdEsc(a.key) + ' 條圖例" src="data/laws/figs/' + encodeURIComponent(a.key) + '-' + i + '.jpg">';
             figHtml = '<div class="lw-figs"><div class="lw-figt">🖼️ 圖例（取自官方完整條文，內容以官網為準）</div>' + figHtml + (fg.url ? '<a class="lw-off" target="_blank" rel="noopener" href="' + cdEsc(fg.url) + '">開啟官方完整條文檔 ↗</a>' : '') + '</div>';
         }
+        // 修正前條文：沒有修正過就不顯示；點「xxx年x月x日修正前條文」才在下方展開
+        let histHtml = '';
+        const hv = law.hist && law.hist[a.key];
+        if (hv && hv.length) {
+            histHtml = '<div class="lw-hist">' + hv.map(v => '<div class="lw-hv"><div class="lw-hh" onclick="this.parentNode.classList.toggle(\'open\')"><span class="lw-hbtn">內容</span><span class="lw-hd">--' + cdEsc(v.d) + '修正前條文--</span></div><div class="lw-hb">' +
+                v.lines.map(t => { const ind = /^[\u3000\s]/.test(t) ? ' lw-hi' : ''; return '<div class="lw-hl' + (/^[一二三四五六七八九十]+、/.test(t.trim()) ? ' lw-hi' : ind) + '">' + cdEsc(t.trim()) + '</div>'; }).join('') + '</div></div>').join('') + '</div>';
+        }
         return '<article class="lw-card' + (opt.open ? ' open' : '') + '"><div class="lw-ch" onclick="this.parentNode.classList.toggle(\'open\')"><span class="lw-no">第 ' + cdEsc(a.key) + ' 條</span>' +
             (opt.tag ? '<span class="lw-lawtag">' + cdEsc(opt.tag) + '</span>' : '') + (fg ? '<span class="lw-hasfig" title="含圖例">🖼️</span>' : '') + '<span class="lw-pv">' + cdEsc(first.slice(0, 40)) + '</span></div>' +
-            '<div class="lw-body">' + body + figHtml + '<a class="lw-off" target="_blank" rel="noopener" href="' + url + '">在全國法規資料庫查看第 ' + cdEsc(a.key) + ' 條 ↗</a></div></article>';
+            '<div class="lw-body">' + body + figHtml + histHtml + '<a class="lw-off" target="_blank" rel="noopener" href="' + url + '">在全國法規資料庫查看第 ' + cdEsc(a.key) + ' 條 ↗</a></div></article>';
     }
     function lawSearch(fromPick) {
         if (!fromPick) LW.q = document.getElementById('lw-q').value;
