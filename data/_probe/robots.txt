@@ -1,0 +1,14 @@
+User-agent: * 
+Disallow: /Law/LawDecision/LawDecisionSearchContent
+Disallow: /Law/LawDecision/ContentExport
+Disallow: /Law/LawDecision/ContentPrint
+Disallow: /Law/LawSearch/LawExport
+Disallow: /Law/LawSearch/LawPrint
+Disallow: /Law/Interpretation/ContentExport
+Disallow: /Law/Interpretation/ContentPrint
+Disallow: /Law/Judge
+Disallow: /lawsystem
+Disallow: /lawatt
+Allow: /
+Sitemap: https://www.laws.taipei.gov.tw/sitemap_law.xml
+Sitemap: https://www.laws.taipei.gov.tw/sitemap.xml
