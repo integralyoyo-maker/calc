@@ -5,7 +5,7 @@
   2. data/laws/rel/{pcode}.json    每條相關解釋令函、相關大法官解釋
   3. data/laws/rel/{pcode}-j.json  每條相關裁判（只存清單與連結；裁判全文頁依 robots.txt 不抓）
 遵守 robots.txt、每次請求間隔 1.2 秒。失敗時保留舊檔，狀態寫入 data/laws/hist/status.json。"""
-import os, re, sys, json, time, html, hashlib, datetime, urllib.request, urllib.robotparser
+import os, re, sys, json, time, html, hashlib, datetime, unicodedata, urllib.request, urllib.robotparser
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 HIST = os.path.join(ROOT, 'data', 'laws', 'hist')
@@ -52,7 +52,7 @@ def get(path, tries=3):
 
 def un(s): return html.unescape(re.sub(r'<[^>]+>', '', s)).strip()
 def keyof(no): return re.sub(r'^第|條$', '', re.sub(r'\s', '', html.unescape(no)))
-def norm(s): return re.sub(r'\s', '', s)
+def norm(s): return re.sub(r'\s', '', unicodedata.normalize('NFKC', s))   # 全形／半形標點不算修正
 
 def reflow(raw):
     """站上條文是固定 32 字折行：把折行接回，還原「項／款」。"""
@@ -123,7 +123,7 @@ def run_law(pcode, name, lid):
     meta_path = os.path.join(HIST, pcode + '.json')
     old = json.load(open(meta_path, encoding='utf-8')) if os.path.exists(meta_path) else {}
     texts, latest_arts = {}, None
-    need_hist = old.get('_meta', {}).get('versions') != versions or old.get('_meta', {}).get('parser') != 2
+    need_hist = old.get('_meta', {}).get('versions') != versions or old.get('_meta', {}).get('parser') != 3
     if need_hist:
         for d in versions:
             path = '/Law/LawSearch/LawArticleContent/%s' % lid + ('' if d == versions[-1] and d == latest else '?date=' + d)
@@ -145,7 +145,7 @@ def run_law(pcode, name, lid):
                 if k in p and norm(p[k]['t']) != norm(v['t']) and norm(p[k]['t']):
                     hist.setdefault(k, []).append({'d': fmt(versions[i]), 'lines': reflow(p[k]['t'])})
         for k in hist: hist[k].reverse()
-        hist['_meta'] = {'versions': versions, 'parser': 2, 'updated': now, 'source': '臺北市法規查詢系統（臺北市政府法務局）'}
+        hist['_meta'] = {'versions': versions, 'parser': 3, 'updated': now, 'source': '臺北市法規查詢系統（臺北市政府法務局）'}
         json.dump(hist, open(meta_path, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
         say('  修正前條文：%d 條有舊版，共 %d 個版本' % (len(hist) - 1, len(versions)))
     else:
