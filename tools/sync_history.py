@@ -16,8 +16,8 @@ UA = 'calc-sync (personal study site; https://github.com/integralyoyo-maker/calc
 LAWS = [  # (pcode, 法規名, 臺北市站代碼；None 表示用候選代碼依名稱確認)
     ('K0040012', '道路交通管理處罰條例', 'FL012454'),
     ('K0040013', '道路交通安全規則', 'FL012455'),
-    ('K0040014', '違反道路交通管理事件統一裁罰基準及處理細則', 'FL004456'),
-    ('D0080029', '道路交通標誌標線號誌設置規則', 'FL012456'),
+    ('D0080029', '違反道路交通管理事件統一裁罰基準及處理細則', 'FL004456'),
+    ('K0040014', '道路交通標誌標線號誌設置規則', 'FL012456'),
     ('D0080090', '道路交通事故處理辦法', None),
 ]
 CANDIDATES = ['FL012461', 'FL012443', 'FL012536'] + ['FL0124%02d' % i for i in range(57, 71)] + ['FL064194', 'FL075011', 'FL012599', 'FL029606']
@@ -131,9 +131,7 @@ def run_law(pcode, name, lid):
             except Exception as e: say('  %s 失敗：%r' % (d, e)); raise
             a = parse_articles(h)
             if not a:
-                dbg = os.path.join(HIST, '_debug'); os.makedirs(dbg, exist_ok=True)
-                i = h.find('law-content'); open(os.path.join(dbg, '%s-%s.html' % (lid, d)), 'w', encoding='utf-8').write(h[max(i - 300, 0):i + 6000])
-                say('  版本 %s 解析不到條文，略過（樣本已存 _debug）' % d); continue
+                say('  版本 %s 解析不到條文（該日期頁面是錯誤訊息或無條號），略過' % d); continue
             texts[d] = a
         versions = [d for d in versions if d in texts]
         if not versions: raise RuntimeError(name + ' 沒有任何版本可解析')
