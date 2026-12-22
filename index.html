@@ -231,8 +231,10 @@
         #laws .lw-hz { color:var(--lw-ac); font-size:12px; transition:transform .15s; }
         #laws .lw-hv.open .lw-hz { transform:rotate(180deg); }
         #laws .lw-hd { font-size:14px; font-weight:800; color:var(--lw-ac); text-decoration:underline dotted; text-underline-offset:3px; }
-        #laws .lw-hb { display:none; margin:2px 0 8px 8px; padding:8px 10px; border-left:3px solid #ff7eb6; background:rgba(128,128,128,.08); border-radius:0 8px 8px 0; font-size:14px; line-height:1.7; }
+        #laws .lw-hb { display:none; margin:2px 0 10px 0; padding:6px 10px 6px 8px; border-left:3px solid #ff7eb6; background:rgba(128,128,128,.08); border-radius:0 8px 8px 0; font-size:14px; line-height:1.7; }
         #laws .lw-hv.open .lw-hb { display:block; }
+        #laws .lw-hb .lw-pn { background:rgba(255,126,182,.16); color:#ff7eb6; }
+        #laws .lw-hb .lw-p { margin:6px 0; }
         #laws .lw-hl.lw-hi { padding-left:1.2em; }
         #laws .lw-rel { margin-top:10px; }
         #laws .lw-rbs { display:flex; flex-wrap:wrap; gap:6px; }
@@ -1653,6 +1655,22 @@
         terms.forEach(k => { if (k) h = h.replace(new RegExp(k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/&/g, '&amp;'), 'g'), m => '<mark>' + m + '</mark>'); });
         return h;
     }
+    // 修正前條文：還原成「第N項／款／目」，版面與上方現行條文一致
+    function lwHistBody(lines) {
+        const paras = [];
+        lines.forEach(raw => {
+            const t = String(raw).trim(); if (!t) return;
+            let lv = 0, m;
+            if ((m = t.match(/^[一二三四五六七八九十]+、/))) lv = 1;
+            else if ((m = t.match(/^([（(][一二三四五六七八九十]+[）)]|\d+[、．.])/))) lv = 2;
+            else if ((m = t.match(/^[（(]\d+[）)]/))) lv = 3;
+            if (lv && paras.length) { paras[paras.length - 1].its.push({ lv, m: m[0], x: t.slice(m[0].length) }); }
+            else paras.push({ t, its: [] });
+        });
+        const label = i => paras.length > 1 ? '第' + (i + 1) + '項' : '本文';
+        return paras.map((p, i) => '<div class="lw-p"><div class="lw-ph"><span class="lw-pn">' + label(i) + '</span><div class="lw-pt">' + cdEsc(p.t) +
+            p.its.map(y => '<div class="lw-i lw-i' + y.lv + '"><span class="lw-mk">' + cdEsc(y.m) + '</span><span class="lw-tx">' + cdEsc(y.x) + '</span></div>').join('') + '</div></div></div>').join('');
+    }
     function lwArtHtml(law, a, opt) {
         opt = opt || {};
         const terms = opt.terms || [];
@@ -1692,7 +1710,7 @@
         const hv = law.hist && law.hist[a.key];
         if (hv && hv.length) {
             histHtml = '<div class="lw-hist">' + hv.map(v => '<div class="lw-hv"><div class="lw-hh" onclick="this.parentNode.classList.toggle(\'open\')"><span class="lw-hd">--' + cdEsc(v.d) + '修正前條文--</span><span class="lw-hz">▾</span></div><div class="lw-hb">' +
-                v.lines.map(t => { const ind = /^[\u3000\s]/.test(t) ? ' lw-hi' : ''; return '<div class="lw-hl' + (/^[一二三四五六七八九十]+、/.test(t.trim()) ? ' lw-hi' : ind) + '">' + cdEsc(t.trim()) + '</div>'; }).join('') + '</div></div>').join('') + '</div>';
+                lwHistBody(v.lines) + '</div></div>').join('') + '</div>';
         }
         // 相關解釋令函／大法官解釋／裁判（資料來源：臺北市法規查詢系統）
         let relHtml = '';
